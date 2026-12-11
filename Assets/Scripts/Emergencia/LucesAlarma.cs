@@ -1,50 +1,71 @@
-using System;
 using UnityEngine;
 
+// Al iniciar la emergencia corta las luces normales y enciende solo las luces de emergencia.
 public class LucesAlarma : MonoBehaviour
 {
     [SerializeField] Light[] luces;
+    [SerializeField] Light[] lucesNormales;
     [SerializeField] Light sol;
     [SerializeField] float intensidadMaxima = 4f;
     [SerializeField] float velocidad = 2f;
-    [SerializeField] float intendidadSolEmergencia = 0.4f;
-    [SerializeField] float intensidadCieloEmergencia = 0.3f;
+    [SerializeField] float intendidadSolEmergencia = 0.25f;
+    [SerializeField] float intensidadCieloEmergencia = 0.2f;
 
     bool activas;
 
+    public void Configurar(Light[] lucesEmergencia, Light[] normales, Light luzSol)
+    {
+        luces = lucesEmergencia;
+        lucesNormales = normales;
+        sol = luzSol;
+    }
+
     void Awake()
     {
-        foreach (Light luz in luces)
+        if (luces != null)
         {
-            luz.enabled = false;
+            foreach (Light luz in luces)
+            {
+                if (luz != null) luz.enabled = false;
+            }
         }
     }
 
     public void Activar()
     {
         activas = true;
-        sol.intensity = intendidadSolEmergencia;
+        if (sol != null) sol.intensity = intendidadSolEmergencia;
 
         RenderSettings.ambientIntensity = intensidadCieloEmergencia;
         DynamicGI.UpdateEnvironment();
 
-        foreach (Light luz in luces)
+        // Corta las luces normales del edificio.
+        if (lucesNormales != null)
         {
-            luz.enabled = true;
+            foreach (Light luz in lucesNormales)
+            {
+                if (luz != null) luz.enabled = false;
+            }
+        }
+
+        // Enciende las luces de emergencia.
+        if (luces != null)
+        {
+            foreach (Light luz in luces)
+            {
+                if (luz != null) luz.enabled = true;
+            }
         }
     }
 
     void Update()
     {
-        if (!activas)
-        {
-            return;
-        }
+        if (!activas || luces == null) return;
 
         float latido = Mathf.PingPong(Time.time * velocidad, 1f);
         foreach (Light luz in luces)
         {
-            luz.intensity = latido * intensidadMaxima;
+            if (luz != null) luz.intensity = latido * intensidadMaxima;
         }
     }
 }
