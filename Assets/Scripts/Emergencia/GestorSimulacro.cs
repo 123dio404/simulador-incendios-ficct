@@ -245,3 +245,4 @@ public class GestorSimulacro : MonoBehaviour
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }
+

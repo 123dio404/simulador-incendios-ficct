@@ -75,3 +75,4 @@ public class SenalSalida : MonoBehaviour
         objetivoRenderer.SetPropertyBlock(bloque);
     }
 }
+

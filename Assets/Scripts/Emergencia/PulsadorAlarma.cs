@@ -40,3 +40,4 @@ public class PulsadorAlarma : MonoBehaviour, IInteractuable
         }
     }
 }
+

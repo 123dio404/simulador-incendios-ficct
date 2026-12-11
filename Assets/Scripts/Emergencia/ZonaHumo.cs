@@ -39,3 +39,4 @@ public class ZonaHumo : MonoBehaviour
         if (otro.GetComponent<SaludJugador>() != null) jugadorDentro = null;
     }
 }
+

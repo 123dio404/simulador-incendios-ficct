@@ -51,3 +51,4 @@ Proyecto de Segundo Parcial para **Programación Gráfica (UAGRM)** basado en el
 - **Propagación del fuego y humo (corrutinas/temporizadores) y daño más rápido de pie que agachado:** `Assets/Scripts/Emergencia/PropagadorIncendio.cs`, `Assets/Scripts/Emergencia/ZonaHumo.cs`, `Assets/Scripts/Emergencia/HumoAmbiente.cs`, `Assets/Scripts/ControladorPrimeraPersona.cs` y `Assets/Scripts/Emergencia/SaludJugador.cs`.
 - **Ruta bloqueada (`NavMeshObstacle` con `carving = true`):** `Assets/Scripts/Emergencia/RutaBloqueada.cs`.
 - **Señalización e iluminación de emergencia (corte de luces normales y señales por estado):** `Assets/Scripts/Emergencia/LucesAlarma.cs` y `Assets/Scripts/Emergencia/SenalSalida.cs`.
+

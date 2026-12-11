@@ -6,3 +6,4 @@ public interface IInteractuable
     string ObtenerTextoPrompt();
     void Interactuar(InteractorJugador interactor);
 }
+

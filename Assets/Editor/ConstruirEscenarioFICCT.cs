@@ -6,6 +6,7 @@ using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Events;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -29,7 +30,7 @@ public static class ConstruirEscenarioFICCT
         escena.name = "FICCT";
 
         // Configurar luz solar inicial
-        Light sol = Object.FindFirstObjectByType<Light>();
+        Light sol = Object.FindAnyObjectByType<Light>();
         if (sol != null)
         {
             sol.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
@@ -429,7 +430,7 @@ public static class ConstruirEscenarioFICCT
         interactor = jugador.AddComponent<InteractorJugador>();
 
         // Destruir Main Camera por defecto si existe otra
-        Camera[] cams = Object.FindObjectsByType<Camera>(FindObjectsSortMode.None);
+        Camera[] cams = Object.FindObjectsByType<Camera>();
         foreach (Camera c in cams)
         {
             if (c != cam) Object.DestroyImmediate(c.gameObject);
@@ -621,7 +622,7 @@ public static class ConstruirEscenarioFICCT
         canvasGO.AddComponent<GraphicRaycaster>();
 
         // EventSystem para botón Reiniciar
-        if (Object.FindFirstObjectByType<UnityEngine.EventSystems.EventSystem>() == null)
+        if (Object.FindAnyObjectByType<UnityEngine.EventSystems.EventSystem>() == null)
         {
             GameObject esGO = new GameObject("EventSystem");
             esGO.AddComponent<UnityEngine.EventSystems.EventSystem>();
@@ -712,3 +713,4 @@ public static class ConstruirEscenarioFICCT
         return tmp;
     }
 }
+

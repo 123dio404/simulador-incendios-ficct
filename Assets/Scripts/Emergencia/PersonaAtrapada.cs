@@ -96,3 +96,4 @@ public class PersonaAtrapada : MonoBehaviour, IInteractuable
         }
     }
 }
+
