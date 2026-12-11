@@ -8,6 +8,12 @@ public class LimiteEscenario : MonoBehaviour
 
     Vector3 puntoInicio;
 
+    public void Configurar(ControladorPrimeraPersona ctrl, Bounds b)
+    {
+        controlador = ctrl;
+        limites = b;
+    }
+
     void Start()
     {
         puntoInicio = transform.position;

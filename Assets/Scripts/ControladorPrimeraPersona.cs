@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // Mueve al jugador en primera persona con CharacterController e Input Actions.
+// Incluye agacharse (Ctrl izquierdo o C) para reducir el daño por humo.
 [RequireComponent(typeof(CharacterController))]
 public class ControladorPrimeraPersona : MonoBehaviour
 {
@@ -12,9 +13,17 @@ public class ControladorPrimeraPersona : MonoBehaviour
     [SerializeField] InputActionReference accionCorrer;
 
     [Header("Velocidades (m/s)")]
-    [SerializeField] float velocidadCaminar = 3.2f;
-    [SerializeField] float velocidadCorrer = 5.4f;
+    [SerializeField] float velocidadCaminar = 3.5f;
+    [SerializeField] float velocidadCorrer = 6.0f;
+    [SerializeField] float velocidadAgachado = 2.0f;
     [SerializeField] float gravedad = -20f;
+
+    [Header("Agacharse")]
+    [SerializeField] float alturaDePie = 1.8f;
+    [SerializeField] float alturaAgachado = 1.0f;
+    [SerializeField] float alturaCamaraDePie = 1.6f;
+    [SerializeField] float alturaCamaraAgachado = 0.85f;
+    [SerializeField] float velocidadTransicionAgachado = 10f;
 
     [Header("Mirada")]
     [SerializeField] float sensibilidad = 0.12f;
@@ -24,16 +33,27 @@ public class ControladorPrimeraPersona : MonoBehaviour
     float velocidadVertical;
     float giroVertical;
 
+    public bool EstaAgachado { get; private set; }
+
+    public void ConfigurarReferencias(Transform cam, InputActionReference mover, InputActionReference mirar, InputActionReference correr)
+    {
+        camara = cam;
+        accionMover = mover;
+        accionMirar = mirar;
+        accionCorrer = correr;
+    }
+
     void Awake()
     {
         controlador = GetComponent<CharacterController>();
+        alturaDePie = controlador.height;
     }
 
     void OnEnable()
     {
-        accionMover.action.Enable();
-        accionMirar.action.Enable();
-        accionCorrer.action.Enable();
+        if (accionMover != null) accionMover.action.Enable();
+        if (accionMirar != null) accionMirar.action.Enable();
+        if (accionCorrer != null) accionCorrer.action.Enable();
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
@@ -46,12 +66,35 @@ public class ControladorPrimeraPersona : MonoBehaviour
 
     void Update()
     {
+        ActualizarAgachado();
         Mirar();
         Mover();
     }
 
+    void ActualizarAgachado()
+    {
+        bool quiereAgacharse = Keyboard.current != null &&
+            (Keyboard.current.leftCtrlKey.isPressed || Keyboard.current.cKey.isPressed);
+
+        EstaAgachado = quiereAgacharse;
+
+        float alturaObjetivo = EstaAgachado ? alturaAgachado : alturaDePie;
+        controlador.height = Mathf.Lerp(controlador.height, alturaObjetivo, Time.deltaTime * velocidadTransicionAgachado);
+        controlador.center = new Vector3(0f, controlador.height * 0.5f, 0f);
+
+        if (camara != null)
+        {
+            Vector3 posCam = camara.localPosition;
+            float camYObjetivo = EstaAgachado ? alturaCamaraAgachado : alturaCamaraDePie;
+            posCam.y = Mathf.Lerp(posCam.y, camYObjetivo, Time.deltaTime * velocidadTransicionAgachado);
+            camara.localPosition = posCam;
+        }
+    }
+
     void Mirar()
     {
+        if (accionMirar == null || camara == null) return;
+
         Vector2 raton = accionMirar.action.ReadValue<Vector2>() * sensibilidad;
 
         // El cuerpo gira a los lados y solo la cámara mira arriba y abajo.
@@ -62,8 +105,12 @@ public class ControladorPrimeraPersona : MonoBehaviour
 
     void Mover()
     {
+        if (accionMover == null) return;
+
         Vector2 entrada = accionMover.action.ReadValue<Vector2>();
-        float velocidad = accionCorrer.action.IsPressed() ? velocidadCorrer : velocidadCaminar;
+        float velocidad = EstaAgachado
+            ? velocidadAgachado
+            : (accionCorrer != null && accionCorrer.action.IsPressed() ? velocidadCorrer : velocidadCaminar);
 
         // Convierte la tecla pulsada en una dirección según hacia dónde mira el jugador.
         Vector3 direccion = transform.right * entrada.x + transform.forward * entrada.y;
