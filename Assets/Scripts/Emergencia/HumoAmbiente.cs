@@ -33,8 +33,14 @@ public class HumoAmbiente : MonoBehaviour
 
         if (saludJugador != null && RenderSettings.fogDensity >= umbralDano)
         {
-            float factor = Mathf.InverseLerp(umbralDano, densidadMaxima, RenderSettings.fogDensity);
-            saludJugador.RespirarHumo(0.35f + 0.65f * factor);
+            // Solo aplica daño leve dentro del edificio (en el patio al aire libre no quita vida)
+            Vector3 pos = saludJugador.transform.position;
+            bool dentroEdificio = pos.x > -12.5f && pos.z > -9.2f;
+            if (dentroEdificio)
+            {
+                float factor = Mathf.InverseLerp(umbralDano, densidadMaxima, RenderSettings.fogDensity);
+                saludJugador.RespirarHumo(0.12f + 0.13f * factor);
+            }
         }
     }
 }
