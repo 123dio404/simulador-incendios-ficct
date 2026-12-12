@@ -9,7 +9,7 @@ public class PersonaAtrapada : MonoBehaviour, IInteractuable
     [SerializeField] Transform puntoEncuentro;
     [SerializeField] Transform cuerpo;
     [SerializeField] float velocidadSeguimiento = 5.8f;
-    [SerializeField] float distanciaSeguridad = 5.5f;
+    [SerializeField] float distanciaSeguridad = 9.0f;
 
     NavMeshAgent agente;
     Transform jugador;
@@ -17,7 +17,22 @@ public class PersonaAtrapada : MonoBehaviour, IInteractuable
     bool aSalvo;
     Vector3 posicionCuerpo;
 
+    public bool EstaRescatada => rescatada;
     public bool EstaASalvo => aSalvo;
+
+    public void MarcarASalvo()
+    {
+        if (aSalvo) return;
+        aSalvo = true;
+        if (agente != null && agente.isOnNavMesh && puntoEncuentro != null)
+        {
+            agente.SetDestination(puntoEncuentro.position);
+        }
+        if (GestorSimulacro.Instancia != null)
+        {
+            GestorSimulacro.Instancia.RegistrarPersonaSalvada();
+        }
+    }
 
     public void Configurar(Transform encuentro, Transform cuerpoTransform)
     {
@@ -74,12 +89,7 @@ public class PersonaAtrapada : MonoBehaviour, IInteractuable
 
         if (puntoEncuentro != null && Vector3.Distance(transform.position, puntoEncuentro.position) <= distanciaSeguridad)
         {
-            aSalvo = true;
-            agente.SetDestination(puntoEncuentro.position);
-            if (GestorSimulacro.Instancia != null)
-            {
-                GestorSimulacro.Instancia.RegistrarPersonaSalvada();
-            }
+            MarcarASalvo();
             return;
         }
 

@@ -180,12 +180,31 @@ public class GestorSimulacro : MonoBehaviour
             return;
         }
 
-        bool exito = personasSalvadas >= totalPersonasAtrapadas && misionAlarma;
-        string motivo = exito
-            ? "¡Evacuaste la FICCT cumpliendo las misiones!"
-            : $"Llegaste al patio, pero faltaron objetivos (Salvados: {personasSalvadas}/{totalPersonasAtrapadas}).";
+        // Si el jugador trae personas rescatadas siguiéndolo cerca del patio, las cuenta a salvo al instante.
+        if (controladorJugador != null)
+        {
+            PersonaAtrapada[] atrapadas = Object.FindObjectsByType<PersonaAtrapada>();
+            foreach (PersonaAtrapada pa in atrapadas)
+            {
+                if (pa != null && pa.EstaRescatada && !pa.EstaASalvo)
+                {
+                    if (Vector3.Distance(pa.transform.position, controladorJugador.transform.position) <= 14f)
+                    {
+                        pa.MarcarASalvo();
+                    }
+                }
+            }
+        }
 
-        FinalizarSimulacro(exito, motivo);
+        bool exito = personasSalvadas >= totalPersonasAtrapadas && misionAlarma;
+        if (exito)
+        {
+            FinalizarSimulacro(true, "¡Evacuaste la FICCT cumpliendo todas las misiones!");
+        }
+        else
+        {
+            MostrarAviso($"Aún faltan objetivos (Salvados: {personasSalvadas}/{totalPersonasAtrapadas}, Alarma: {(misionAlarma ? "Sí" : "No")}). ¡Puedes volver a buscarlos!");
+        }
     }
 
     public void FinalizarSimulacro(bool exito, string motivo)
