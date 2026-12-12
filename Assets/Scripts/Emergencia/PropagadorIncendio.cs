@@ -11,9 +11,9 @@ public class PropagadorIncendio : MonoBehaviour
     [SerializeField] List<ZonaHumo> zonasHumo = new List<ZonaHumo>();
 
     [Header("Tiempos (segundos)")]
-    [SerializeField] float intervaloPropagacion = 22f;
-    [SerializeField] float intervaloCrecimiento = 10f;
-    [SerializeField] float incrementoEscalaPorPaso = 0.06f;
+    [SerializeField] float intervaloPropagacion = 12f;
+    [SerializeField] float intervaloCrecimiento = 6f;
+    [SerializeField] float incrementoEscalaPorPaso = 0.08f;
 
     bool activo;
     bool frenadoPorPuerta;
