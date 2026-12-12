@@ -423,6 +423,10 @@ public static class ConstruirEscenarioFICCT
                     posSpawn, puntoEncuentroGO.transform, intermedio, wps,
                     esDesorientada, velNormal, velEvac,
                     esDesorientada ? matDesorientada : null);
+                if (esDesorientada)
+                {
+                    AgregarEtiqueta3D(pe.transform, "Desorientado [E]", new Color(1f, 0.9f, 0.25f));
+                }
                 personasNormales.Add(pe);
             }
         }
@@ -439,7 +443,13 @@ public static class ConstruirEscenarioFICCT
         };
 
         PersonaEvacuando docente1 = CrearPersonaConRol(prefabPersona, rootPersonas, "Docente_1_SalaDocente", new Vector3(-7.4f, 0f, 4.2f), puntoEncuentroGO.transform, wpSalaDocente, matDocente, "Docente");
+        PersonaEvacuando docenteP2 = CrearPersonaConRol(prefabPersona, rootPersonas, "Docente_Piso2", new Vector3(10.0f, AlturaPiso, 5.2f), puntoEncuentroGO.transform, waypointsPorPiso[1], matDocente, "Docente");
+        PersonaEvacuando docenteP3 = CrearPersonaConRol(prefabPersona, rootPersonas, "Docente_Piso3", new Vector3(10.0f, 2 * AlturaPiso, -5.2f), puntoEncuentroGO.transform, waypointsPorPiso[2], matDocente, "Docente");
+        PersonaEvacuando docenteP4 = CrearPersonaConRol(prefabPersona, rootPersonas, "Docente_Piso4", new Vector3(10.0f, 3 * AlturaPiso, 5.2f), puntoEncuentroGO.transform, waypointsPorPiso[3], matDocente, "Docente");
         personasNormales.Add(docente1);
+        personasNormales.Add(docenteP2);
+        personasNormales.Add(docenteP3);
+        personasNormales.Add(docenteP4);
 
         CrearAtrapadaConRol(prefabPersona, rootPersonas, "Docente_2_Atrapado_SalaDocente", new Vector3(-4.8f, 0f, 4.5f), puntoEncuentroGO.transform, matDocente, "Docente");
         CrearAtrapadaConRol(prefabPersona, rootPersonas, "Decano_Atrapado_P2", new Vector3(-6.8f, AlturaPiso, 5.2f), puntoEncuentroGO.transform, matDecano, "Decano");
@@ -562,17 +572,22 @@ public static class ConstruirEscenarioFICCT
         Transform encuentro, Transform[] wps, Material matRol, string etiqueta)
     {
         PersonaEvacuando pe = CrearPersonaNormal(prefab, padre, nombre, pos, encuentro, null, wps, false, 1.2f, 3.6f, matRol);
-        GameObject lbl = new GameObject("Etiqueta_" + etiqueta);
-        lbl.transform.SetParent(pe.transform);
+        AgregarEtiqueta3D(pe.transform, etiqueta, Color.white);
+        return pe;
+    }
+
+    static void AgregarEtiqueta3D(Transform padre, string texto, Color color)
+    {
+        GameObject lbl = new GameObject("Etiqueta_" + texto);
+        lbl.transform.SetParent(padre);
         lbl.transform.localPosition = new Vector3(0f, 2.25f, 0f);
         TextMeshPro tmp = lbl.AddComponent<TextMeshPro>();
-        tmp.text = etiqueta;
-        tmp.fontSize = 2.8f;
+        tmp.text = texto;
+        tmp.fontSize = 2.6f;
         tmp.alignment = TextAlignmentOptions.Center;
-        tmp.color = Color.white;
+        tmp.color = color;
         RectTransform rt = lbl.GetComponent<RectTransform>();
-        if (rt != null) rt.sizeDelta = new Vector2(3.5f, 0.6f);
-        return pe;
+        if (rt != null) rt.sizeDelta = new Vector2(4.0f, 0.8f);
     }
 
     static void CrearBancaHorizontal(Transform padre, string nombre, Vector3 pos, float largoZ, Material matMadera, Material matMetal)

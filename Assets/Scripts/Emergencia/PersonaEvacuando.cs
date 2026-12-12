@@ -55,8 +55,16 @@ public class PersonaEvacuando : MonoBehaviour, IInteractuable
     {
         if (agente != null && agente.isOnNavMesh)
         {
-            agente.speed = velocidadNormal;
-            IrASiguienteActividad();
+            if (esDesorientada)
+            {
+                agente.isStopped = true;
+                agente.speed = 0f;
+            }
+            else
+            {
+                agente.speed = velocidadNormal;
+                IrASiguienteActividad();
+            }
         }
     }
 
@@ -67,11 +75,13 @@ public class PersonaEvacuando : MonoBehaviour, IInteractuable
 
         if (esDesorientada && !guiada)
         {
+            agente.isStopped = true;
             agente.ResetPath();
             agente.speed = 0f;
             return;
         }
 
+        agente.isStopped = false;
         agente.speed = velocidadEvacuacion;
         if (puntoIntermedio != null)
         {
@@ -86,9 +96,9 @@ public class PersonaEvacuando : MonoBehaviour, IInteractuable
 
     public string ObtenerTextoPrompt()
     {
-        if (enEmergencia && esDesorientada && !guiada)
+        if (esDesorientada && !guiada)
         {
-            return "Guiar persona desorientada hacia la salida";
+            return enEmergencia ? "Guiar persona desorientada hacia la salida" : "Persona desorientada (espera la alarma para guiarla)";
         }
         return string.Empty;
     }
@@ -101,6 +111,7 @@ public class PersonaEvacuando : MonoBehaviour, IInteractuable
         yendoAIntermedio = false;
         if (agente != null && agente.isOnNavMesh && puntoEncuentro != null)
         {
+            agente.isStopped = false;
             agente.speed = velocidadEvacuacion;
             agente.SetDestination(puntoEncuentro.position);
         }

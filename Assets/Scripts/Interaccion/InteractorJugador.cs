@@ -8,7 +8,7 @@ public class InteractorJugador : MonoBehaviour
     [Header("Referencias")]
     [SerializeField] Transform camara;
     [SerializeField] TMP_Text textoPrompt;
-    [SerializeField] float distanciaMaxima = 3.2f;
+    [SerializeField] float distanciaMaxima = 4.2f;
     [SerializeField] LayerMask capasInteractuables = ~0;
 
     [Header("Referencias de jugador")]
