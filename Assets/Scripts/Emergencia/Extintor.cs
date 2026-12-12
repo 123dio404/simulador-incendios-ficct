@@ -5,8 +5,8 @@ using UnityEngine.InputSystem;
 public class Extintor : MonoBehaviour, IInteractuable
 {
     [Header("Configuración")]
-    [SerializeField] float alcance = 6f;
-    [SerializeField] float potenciaApagadoPorSegundo = 65f;
+    [SerializeField] float alcance = 6.5f;
+    [SerializeField] float potenciaApagadoPorSegundo = 95f;
     [SerializeField] ParticleSystem chorroEspuma;
     [SerializeField] AudioSource sonidoChorro;
 

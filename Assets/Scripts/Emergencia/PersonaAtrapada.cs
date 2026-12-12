@@ -8,8 +8,8 @@ public class PersonaAtrapada : MonoBehaviour, IInteractuable
 {
     [SerializeField] Transform puntoEncuentro;
     [SerializeField] Transform cuerpo;
-    [SerializeField] float velocidadSeguimiento = 4.2f;
-    [SerializeField] float distanciaSeguridad = 4.5f;
+    [SerializeField] float velocidadSeguimiento = 5.8f;
+    [SerializeField] float distanciaSeguridad = 5.5f;
 
     NavMeshAgent agente;
     Transform jugador;

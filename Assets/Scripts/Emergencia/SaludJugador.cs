@@ -8,12 +8,12 @@ public class SaludJugador : MonoBehaviour
 {
     [Header("Vida")]
     [SerializeField] float vidaMaxima = 100f;
-    [SerializeField] float danoPorSegundo = 20f;
-    [SerializeField] float segundosEnLlamas = 2f;
+    [SerializeField] float danoPorSegundo = 12f;
+    [SerializeField] float segundosEnLlamas = 1.2f;
 
     [Header("Humo")]
-    [SerializeField] float danoHumoDePie = 8f;
-    [SerializeField] float danoHumoAgachado = 2f;
+    [SerializeField] float danoHumoDePie = 3.5f;
+    [SerializeField] float danoHumoAgachado = 0.7f;
 
     [Header("Referencias")]
     [SerializeField] ControladorPrimeraPersona controlador;

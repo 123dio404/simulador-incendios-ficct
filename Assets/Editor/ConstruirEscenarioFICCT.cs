@@ -44,7 +44,10 @@ public static class ConstruirEscenarioFICCT
         {
             sol.transform.rotation = Quaternion.Euler(48f, -35f, 0f);
             sol.intensity = 1.0f;
+            sol.shadows = LightShadows.Hard;
         }
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+        RenderSettings.ambientLight = new Color(0.55f, 0.56f, 0.58f);
 
         // Materiales URP
         Material matPiso = CargarOCrearMaterial("Assets/Materiales/Mat_Piso_FICCT.mat", new Color(0.76f, 0.77f, 0.78f), false, 0.45f);
@@ -264,20 +267,16 @@ public static class ConstruirEscenarioFICCT
                 ConstruirEscaleraEnUNorte(pisoGO.transform, rootEdificio.transform, p, y, matPiso, matEscalon, matPared, matPasamanos);
             }
 
-            // Tubos LED en el techo del pasillo + luces normales y de emergencia
+            // Tubos LED decorativos en el techo + luces optimizadas (1 normal y 1 de emergencia por piso para altos FPS)
             for (float xLed = -9f; xLed <= 20f; xLed += 6.5f)
             {
                 CrearCaja(rootEdificio.transform, $"TuboLED_P{p + 1}_{xLed:0}", new Vector3(xLed, y + AlturaPiso - 0.14f, 0f), new Vector3(1.4f, 0.06f, 0.18f), matLed, false);
-                Light lNormal = CrearLuz($"LuzNormal_P{p + 1}_{xLed:0}", rootEdificio.transform, new Vector3(xLed, y + 3.1f, 0f), new Color(0.96f, 0.98f, 1f), 1.8f, 13f, true);
-                lucesNormales.Add(lNormal);
             }
-            Light lEsc = CrearLuz($"LuzNormal_Esc_P{p + 1}", rootEdificio.transform, new Vector3(XEscMid, y + 3.1f, 7.5f), new Color(0.96f, 0.98f, 1f), 1.8f, 12f, true);
-            lucesNormales.Add(lEsc);
+            Light lNormal = CrearLuz($"LuzNormal_P{p + 1}", rootEdificio.transform, new Vector3(5f, y + 3.0f, 0f), new Color(0.96f, 0.98f, 1f), 2.2f, 26f, true);
+            lucesNormales.Add(lNormal);
 
-            Light lEmerg1 = CrearLuz($"LuzEmergencia_1_P{p + 1}", rootEdificio.transform, new Vector3(-4f, y + 3.0f, 0f), new Color(1f, 0.12f, 0.08f), 0f, 15f, false);
-            Light lEmerg2 = CrearLuz($"LuzEmergencia_2_P{p + 1}", rootEdificio.transform, new Vector3(12f, y + 3.0f, 0f), new Color(1f, 0.12f, 0.08f), 0f, 15f, false);
-            lucesEmergencia.Add(lEmerg1);
-            lucesEmergencia.Add(lEmerg2);
+            Light lEmerg = CrearLuz($"LuzEmergencia_P{p + 1}", rootEdificio.transform, new Vector3(5f, y + 3.0f, 0f), new Color(1f, 0.12f, 0.08f), 0f, 24f, false);
+            lucesEmergencia.Add(lEmerg);
 
             // Waypoints de actividad previa
             Transform wpRoot = new GameObject($"Waypoints_P{p + 1}").transform;
@@ -655,6 +654,7 @@ public static class ConstruirEscenarioFICCT
         l.color = color;
         l.intensity = intensidad;
         l.range = rango;
+        l.shadows = LightShadows.None;
         l.enabled = encendida;
         return l;
     }
@@ -732,9 +732,12 @@ public static class ConstruirEscenarioFICCT
         ParticleSystem ps = go.AddComponent<ParticleSystem>();
         var main = ps.main;
         main.startColor = new Color(0.28f, 0.28f, 0.28f, 0.35f);
-        main.startSize = 2.0f;
-        main.startLifetime = 4f;
+        main.startSize = 1.4f;
+        main.startLifetime = 3.5f;
+        main.maxParticles = 18;
         main.playOnAwake = false;
+        var emission = ps.emission;
+        emission.rateOverTime = 4f;
         var shape = ps.shape;
         shape.shapeType = ParticleSystemShapeType.Box;
         shape.scale = tamano;
@@ -950,7 +953,7 @@ public static class ConstruirEscenarioFICCT
         Transform camJugador = ctrl.transform.Find("CamaraJugador");
         Transform mano = camJugador != null ? camJugador.Find("ManoExtintor") : null;
         interactor.Configurar(camJugador, txtPrompt, mano);
-        gestor.Configurar(3, 20f, rutaBloqueada, ctrl, txtMisiones, txtAviso, txtTiempo, panelResImg.gameObject, txtTitulo, txtDetalle, btn);
+        gestor.Configurar(3, 35f, rutaBloqueada, ctrl, txtMisiones, txtAviso, txtTiempo, panelResImg.gameObject, txtTitulo, txtDetalle, btn);
     }
 
     static Image CrearPanel(Transform padre, string nombre, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax, Color color)

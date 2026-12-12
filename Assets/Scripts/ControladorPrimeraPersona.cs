@@ -13,9 +13,9 @@ public class ControladorPrimeraPersona : MonoBehaviour
     [SerializeField] InputActionReference accionCorrer;
 
     [Header("Velocidades (m/s)")]
-    [SerializeField] float velocidadCaminar = 3.5f;
-    [SerializeField] float velocidadCorrer = 6.0f;
-    [SerializeField] float velocidadAgachado = 2.0f;
+    [SerializeField] float velocidadCaminar = 4.5f;
+    [SerializeField] float velocidadCorrer = 7.5f;
+    [SerializeField] float velocidadAgachado = 2.8f;
     [SerializeField] float gravedad = -20f;
 
     [Header("Agacharse")]
