@@ -99,9 +99,23 @@ public class GestorSimulacro : MonoBehaviour
 
         if (textoTiempo != null)
         {
-            textoTiempo.text = emergenciaActiva
-                ? $"EMERGENCIA - Tiempo: {tiempoSimulacro:F1}s"
-                : "Estado: Normal (Explora o activa la alarma [E])";
+            if (emergenciaActiva)
+            {
+                textoTiempo.text = $"EMERGENCIA - Tiempo: {tiempoSimulacro:F1}s";
+            }
+            else
+            {
+                GestorEmergencia ge = GetComponent<GestorEmergencia>();
+                if (ge != null && ge.EnModoInspeccion)
+                {
+                    textoTiempo.text = "MODO INSPECCIÓN (Sin fuego) - [P] para reanudar";
+                }
+                else
+                {
+                    float rest = ge != null ? Mathf.Max(0f, ge.TiempoRestante) : 0f;
+                    textoTiempo.text = $"Normal (Incendio en {rest:F0}s) - [P] Modo Inspección";
+                }
+            }
         }
     }
 
@@ -236,7 +250,7 @@ public class GestorSimulacro : MonoBehaviour
             $"[{(misionPuerta ? "X" : " ")}] Cerrar puerta cortafuego\n" +
             $"[{(personasGuiadas > 0 ? "X" : " ")}] Guiar desorientados ({personasGuiadas})\n" +
             $"Fuegos apagados: {fuegosApagados}\n" +
-            "<size=80%>WASD Mover | Shift Correr | Ctrl/C Agacharse | E Interactuar | Clic Extintor</size>";
+            "<size=80%>WASD Mover | Shift Correr | Ctrl/C Agacharse | E Interactuar | Clic Extintor | P Modo Inspección</size>";
     }
 
     public void ReiniciarEscena()
