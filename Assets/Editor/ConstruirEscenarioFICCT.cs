@@ -233,9 +233,12 @@ public static class ConstruirEscenarioFICCT
                 CrearCaja(pisoGO.transform, $"Pared_NucleoSur_P{p + 1}", new Vector3(1.5f, y + AlturaPiso * 0.5f, -2f), new Vector3(9f, AlturaPiso, 0.25f), matPared);
                 ConstruirAscensor(pisoGO.transform, rootEdificio.transform, p, y, new Vector3(3.7f, y, -1.86f), matPared, matAscensor, matMarco);
 
-                // --- ALA IZQUIERDA AL SALIR DE LA ESCALERA (Este, X: +6 a +22): PASILLO LARGO DE AULAS + LABORATORIO ---
-                // División entre 2 aulas por lado (X = +14)
-                CrearCaja(pisoGO.transform, $"Div_Aulas_Norte_P{p + 1}", new Vector3(14f, y + AlturaPiso * 0.5f, 5.5f), new Vector3(0.25f, AlturaPiso, 7f), matPared);
+                // --- ALA IZQUIERDA AL SALIR DE LA ESCALERA (Este, X: +6 a +22): PASILLO LARGO DE AULAS + LABORATORIO EN PISO 4 ---
+                // En Piso 4 (p == 3) Norte es un solo gran Laboratorio de 16m x 7m (sin muro divisor intermedio)
+                if (p != 3)
+                {
+                    CrearCaja(pisoGO.transform, $"Div_Aulas_Norte_P{p + 1}", new Vector3(14f, y + AlturaPiso * 0.5f, 5.5f), new Vector3(0.25f, AlturaPiso, 7f), matPared);
+                }
                 CrearCaja(pisoGO.transform, $"Div_Aulas_Sur_P{p + 1}", new Vector3(14f, y + AlturaPiso * 0.5f, -5.5f), new Vector3(0.25f, AlturaPiso, 7f), matPared);
 
                 // Pared Norte del pasillo largo (X: +6..+22, Z = +2):
@@ -246,8 +249,8 @@ public static class ConstruirEscenarioFICCT
                 // Aula Sur-1 abierta con PuertaSimple (X=+10), Aula Sur-2 cerrada visualmente (X=+18)
                 ConstruirParedAlaAulas(pisoGO.transform, rootEdificio.transform, $"Aulas_Sur_P{p + 1}", y, -2f, false, true, matPared, matVidrio, matMarco, matPuertaMadera);
 
-                // Laboratorio en Piso 2 (X: +6..+14, Z: +2..+9)
-                if (p == 1)
+                // Gran Laboratorio de Computación en Piso 4 (X: +6..+22, Z: +2..+9)
+                if (p == 3)
                 {
                     ConstruirLaboratorioFICCT(rootEdificio.transform, y, matMesaLab, matBordeAzul, matMonitor, matPizarra, matCortinaAzul);
                 }
@@ -568,25 +571,29 @@ public static class ConstruirEscenarioFICCT
 
     static void ConstruirLaboratorioFICCT(Transform padre, float y, Material matMesa, Material matBorde, Material matMonitor, Material matPizarra, Material matCortina)
     {
-        // Laboratorio en Piso 2, Ala Este Norte (X: +6..+14, Z: +2..+9)
-        CrearCaja(padre, "Lab_Pizarra", new Vector3(6.2f, y + 1.65f, 5.5f), new Vector3(0.08f, 1.25f, 3.6f), matPizarra, false);
-        CrearCaja(padre, "Lab_CortinaAzul", new Vector3(10f, y + 1.85f, 8.8f), new Vector3(7.4f, 2.8f, 0.12f), matCortina, false);
+        // Gran Laboratorio de Computación en Piso 4 (X: +6..+22, Z: +2..+9):
+        // Pizarrón blanco al fondo (Este, X = 21.8), cortina azul en la pared exterior Norte,
+        // y 4 filas de mesas orientadas hacia el pizarrón (perpendiculares al pasillo, con corredor central en Z = 5.5).
+        CrearCaja(padre, "Lab_Pizarra", new Vector3(21.8f, y + 1.65f, 5.5f), new Vector3(0.08f, 1.25f, 3.8f), matPizarra, false);
+        CrearCaja(padre, "Lab_CortinaAzul", new Vector3(14f, y + 1.85f, 8.8f), new Vector3(15.2f, 2.8f, 0.12f), matCortina, false);
 
-        float[] xsMesa = new[] { 8.3f, 12.0f };
-        float[] zsMesa = new[] { 3.8f, 7.2f };
+        float[] xsFila = new[] { 8.5f, 11.8f, 15.1f, 18.4f };
+        float[] zsColumna = new[] { 3.7f, 7.3f };
 
-        foreach (float xm in xsMesa)
+        foreach (float xf in xsFila)
         {
-            foreach (float zm in zsMesa)
+            foreach (float zc in zsColumna)
             {
-                CrearCaja(padre, $"Lab_Mesa_{xm:0}_{zm:0}", new Vector3(xm, y + 0.74f, zm), new Vector3(2.4f, 0.08f, 0.9f), matMesa);
-                CrearCaja(padre, $"Lab_Borde_{xm:0}_{zm:0}", new Vector3(xm, y + 0.70f, zm), new Vector3(2.44f, 0.05f, 0.94f), matBorde, false);
-                CrearCaja(padre, $"Lab_PataA_{xm:0}_{zm:0}", new Vector3(xm - 1.05f, y + 0.36f, zm), new Vector3(0.08f, 0.72f, 0.8f), matBorde, false);
-                CrearCaja(padre, $"Lab_PataB_{xm:0}_{zm:0}", new Vector3(xm + 1.05f, y + 0.36f, zm), new Vector3(0.08f, 0.72f, 0.8f), matBorde, false);
+                // Mesa orientada a lo largo de Z (mirando hacia el pizarrón en +X, NO hacia la puerta!)
+                CrearCaja(padre, $"Lab_Mesa_{xf:0}_{zc:0}", new Vector3(xf, y + 0.74f, zc), new Vector3(0.85f, 0.08f, 2.5f), matMesa);
+                CrearCaja(padre, $"Lab_Borde_{xf:0}_{zc:0}", new Vector3(xf, y + 0.70f, zc), new Vector3(0.89f, 0.05f, 2.54f), matBorde, false);
+                CrearCaja(padre, $"Lab_PataA_{xf:0}_{zc:0}", new Vector3(xf, y + 0.36f, zc - 1.1f), new Vector3(0.75f, 0.72f, 0.08f), matBorde, false);
+                CrearCaja(padre, $"Lab_PataB_{xf:0}_{zc:0}", new Vector3(xf, y + 0.36f, zc + 1.1f), new Vector3(0.75f, 0.72f, 0.08f), matBorde, false);
 
+                // 3 monitores blancos mirando hacia el pizarrón (+X)
                 for (int m = -1; m <= 1; m++)
                 {
-                    CrearCaja(padre, $"Lab_Monitor_{xm:0}_{zm:0}_{m}", new Vector3(xm + m * 0.72f, y + 1.02f, zm), new Vector3(0.50f, 0.36f, 0.04f), matMonitor, false);
+                    CrearCaja(padre, $"Lab_Monitor_{xf:0}_{zc:0}_{m}", new Vector3(xf + 0.18f, y + 1.02f, zc + m * 0.78f), new Vector3(0.04f, 0.36f, 0.52f), matMonitor, false);
                 }
             }
         }

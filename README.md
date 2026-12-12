@@ -21,7 +21,7 @@ Proyecto de Segundo Parcial para **Programación Gráfica (UAGRM)** basado en el
 ## Misiones
 
 1. **Evacuar al punto de encuentro (Patio):** llegar a la zona segura exterior antes de ser vencido por el fuego o el humo.
-2. **Salvar personas atrapadas (3):** encontrar a las 3 personas heridas/atrapadas (en Laboratorio Piso 2, Aula Piso 3 y Aula Piso 4), interactuar con `E` y guiarlas hasta el patio.
+2. **Salvar personas atrapadas (3):** encontrar a las 3 personas heridas/atrapadas (en Piso 2, Piso 3 y Piso 4), interactuar con `E` y guiarlas hasta el patio.
 3. **Misión extra:**
    - **Activar pulsador de alarma** (`E`) en el pasillo de Planta Baja.
    - **Guiar personas desorientadas** (`E`) que se quedan quietas al sonar la alarma.
@@ -31,7 +31,7 @@ Proyecto de Segundo Parcial para **Programación Gráfica (UAGRM)** basado en el
 ## Dónde está implementado cada requerimiento
 
 ### 1. Ambiente de la FICCT
-- **Edificio de 4 pisos, aulas, laboratorio (Piso 2), escaleras/rampas, patio y 2 salidas (Principal y Emergencia):** `Assets/Editor/ConstruirEscenarioFICCT.cs` y escena generada `Assets/Scenes/FICCT.unity`.
+- **Edificio de 4 pisos, aulas, laboratorio (Piso 4), escaleras en U, patio y 2 salidas (Principal y Emergencia):** `Assets/Editor/ConstruirEscenarioFICCT.cs` y escena generada `Assets/Scenes/FICCT.unity`.
 - **Colisiones y límites del escenario:** colliders en losas/paredes/cercos del patio + `Assets/Scripts/LimiteEscenario.cs`.
 
 ### 2. Más personas en movimiento (≥ 20 con NavMesh)
