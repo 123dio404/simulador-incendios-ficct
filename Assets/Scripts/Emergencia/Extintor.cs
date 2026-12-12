@@ -5,8 +5,9 @@ using UnityEngine.InputSystem;
 public class Extintor : MonoBehaviour, IInteractuable
 {
     [Header("Configuración")]
-    [SerializeField] float alcance = 6.5f;
-    [SerializeField] float potenciaApagadoPorSegundo = 95f;
+    [SerializeField] float alcance = 8f;
+    [SerializeField] float radioChorro = 0.5f;
+    [SerializeField] float potenciaApagadoPorSegundo = 110f;
     [SerializeField] ParticleSystem chorroEspuma;
     [SerializeField] AudioSource sonidoChorro;
 
@@ -73,7 +74,8 @@ public class Extintor : MonoBehaviour, IInteractuable
         if (disparando && camaraJugador != null)
         {
             Ray rayo = new Ray(camaraJugador.position, camaraJugador.forward);
-            if (Physics.Raycast(rayo, out RaycastHit impacto, alcance, ~0, QueryTriggerInteraction.Collide))
+            RaycastHit[] impactos = Physics.SphereCastAll(rayo, radioChorro, alcance, ~0, QueryTriggerInteraction.Collide);
+            foreach (RaycastHit impacto in impactos)
             {
                 Fuego fuego = impacto.collider.GetComponentInParent<Fuego>();
                 if (fuego != null && fuego.EstaEncendido)
@@ -83,6 +85,7 @@ public class Extintor : MonoBehaviour, IInteractuable
                     {
                         GestorSimulacro.Instancia.MostrarAviso("¡Fuego demasiado grande! El extintor no puede apagarlo, ¡evacúa!");
                     }
+                    break;
                 }
             }
         }
