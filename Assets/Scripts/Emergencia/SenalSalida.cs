@@ -68,7 +68,7 @@ public class SenalSalida : MonoBehaviour
             : 0.25f + 0.75f * Mathf.PingPong(Time.time * (estadoActual == EstadoSenal.Bloqueada ? 5f : 2.5f), 1f);
 
         objetivoRenderer.GetPropertyBlock(bloque);
-        bloque.SetColor(PropColorEstado, colorBase);
+        bloque.SetColor(PropColorEstado, colorBase * (parpadeo * 1.6f));
         bloque.SetFloat(PropParpadeo, estadoActual == EstadoSenal.Normal ? 0f : 1f);
         bloque.SetColor(PropBaseColor, colorBase * parpadeo);
         bloque.SetColor(PropEmissionColor, colorBase * (parpadeo * 2f));

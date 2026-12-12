@@ -69,15 +69,16 @@ public static class CrearShaderGraphSenal
         Type tColorProp = sgAsm.GetType("UnityEditor.ShaderGraph.Internal.ColorShaderProperty");
         Type tFloatProp = sgAsm.GetType("UnityEditor.ShaderGraph.Internal.Vector1ShaderProperty");
 
+        BindingFlags anyInst = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
         object propColor = Activator.CreateInstance(tColorProp, true);
-        propColor.GetType().GetProperty("displayName")?.SetValue(propColor, "ColorEstado");
-        propColor.GetType().GetProperty("overrideReferenceName")?.SetValue(propColor, "_ColorEstado");
-        propColor.GetType().GetProperty("value")?.SetValue(propColor, new Color(0.1f, 0.85f, 0.25f, 1f));
+        propColor.GetType().GetProperty("displayName", anyInst)?.SetValue(propColor, "ColorEstado");
+        propColor.GetType().GetProperty("overrideReferenceName", anyInst)?.SetValue(propColor, "_ColorEstado");
+        propColor.GetType().GetProperty("value", anyInst)?.SetValue(propColor, new Color(0.1f, 0.85f, 0.25f, 1f));
 
         object propParpadeo = Activator.CreateInstance(tFloatProp, true);
-        propParpadeo.GetType().GetProperty("displayName")?.SetValue(propParpadeo, "Parpadeo");
-        propParpadeo.GetType().GetProperty("overrideReferenceName")?.SetValue(propParpadeo, "_Parpadeo");
-        propParpadeo.GetType().GetProperty("value")?.SetValue(propParpadeo, 0f);
+        propParpadeo.GetType().GetProperty("displayName", anyInst)?.SetValue(propParpadeo, "Parpadeo");
+        propParpadeo.GetType().GetProperty("overrideReferenceName", anyInst)?.SetValue(propParpadeo, "_Parpadeo");
+        propParpadeo.GetType().GetProperty("value", anyInst)?.SetValue(propParpadeo, 0f);
 
         MethodInfo addInput = tGraphData.GetMethod("AddGraphInput", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
         addInput?.Invoke(graph, new object[] { propColor, -1 });
@@ -126,7 +127,7 @@ public static class CrearShaderGraphSenal
         Conectar(graph, connect, tAbstractNode, nColor, 0, nMul, 0);
         Conectar(graph, connect, tAbstractNode, nLerp, 3, nMul, 1);
 
-        // Buscar bloques BaseColor y Emission en el grafo
+        // Conectar ColorEstado directamente a BaseColor y Emission (el script SenalSalida controla el color y parpadeo)
         MethodInfo getNodes = tGraphData.GetMethods(BindingFlags.Public | BindingFlags.Instance)
             .FirstOrDefault(m => m.Name == "GetNodes" && m.IsGenericMethodDefinition)
             ?.MakeGenericMethod(tAbstractNode);
@@ -139,7 +140,7 @@ public static class CrearShaderGraphSenal
                 string name = desc?.GetType().GetProperty("name")?.GetValue(desc)?.ToString();
                 if (name == "BaseColor" || name == "Emission")
                 {
-                    Conectar(graph, connect, tAbstractNode, nMul, 2, n, 0);
+                    Conectar(graph, connect, tAbstractNode, nColor, 0, n, 0);
                 }
             }
         }

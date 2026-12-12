@@ -12,22 +12,26 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // Constructor automático del edificio FICCT (4 pisos):
-// - Planta Baja abierta: entrada Oeste con columnas gris oscuro y rampa verde, pequeño corte con banca a la izquierda,
-//   galería abierta a la derecha (Sur) con columnas blancas y bancas horizontales, y escalera en U a mano izquierda del pasillo.
-// - Pisos 2, 3 y 4: pasillo largo blanco con aulas a los costados, Laboratorio de computación en Piso 2 y escalera en U al Norte.
-// - Patio exterior de ladrillo como Punto de Encuentro, 2 salidas, 27 NPCs, misiones, Shader Graph y HUD.
+// - Planta Baja abierta: entrada Oeste con columnas gris oscuro y rampa verde, corte izquierdo con banca horizontal,
+//   galería derecha (Sur) abierta con columnas blancas y bancas horizontales, y escalera en U a mano izquierda del pasillo.
+// - Al subir la escalera en U (Pisos 2, 3 y 4):
+//   * DE FRENTE: Ascensor (puertas metálicas dobles, decorativo / fuera de servicio).
+//   * A LA DERECHA (Oeste): Oficinas administrativas (puertas cerradas).
+//   * A LA IZQUIERDA (Este): Pasillo largo de aulas y Laboratorio de computación (Piso 2).
+// - Partículas con materiales URP (sin manchas rosas), puertas con bisagra y señales con Shader Graph.
 public static class ConstruirEscenarioFICCT
 {
     const float AlturaPiso = 3.5f;
-    const float XMin = -14f;
-    const float XMax = 10f;
-    const float XEscMin = 1f;       // Inicio X de la caja de escaleras (mano izquierda del pasillo)
-    const float XEscMax = 10f;      // Fin X de la caja de escaleras
+    const float XMin = -12f;        // Fachada Oeste (entrada principal PB / oficinas pisos superiores)
+    const float XEscMin = -3f;      // Inicio X de la caja de escaleras en U
+    const float XEscMid = 1.5f;     // Muro central de la escalera
+    const float XEscMax = 6f;       // Fin X de la caja de escaleras -> inicio del pasillo largo de aulas
+    const float XMax = 22f;         // Fin Este del pasillo largo de aulas
     const float ZMin = -9f;
     const float ZMax = 9f;
-    const float ZEscInicio = 4.2f;  // Inicio de los tramos de escalera (hacia Norte)
-    const float ZEscFin = 8.7f;     // Fin de los tramos / inicio descanso intermedio
-    const float ZEscMax = 11.2f;    // Pared Norte con ventanal de la caja de escaleras
+    const float ZEscInicio = 4.2f;
+    const float ZEscFin = 8.7f;
+    const float ZEscMax = 11.2f;
 
     [MenuItem("FICCT/Construir Escenario FICCT Completo")]
     public static void Construir()
@@ -35,7 +39,6 @@ public static class ConstruirEscenarioFICCT
         Scene escena = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
         escena.name = "FICCT";
 
-        // Luz solar
         Light sol = Object.FindAnyObjectByType<Light>();
         if (sol != null)
         {
@@ -43,7 +46,7 @@ public static class ConstruirEscenarioFICCT
             sol.intensity = 1.0f;
         }
 
-        // Materiales
+        // Materiales URP
         Material matPiso = CargarOCrearMaterial("Assets/Materiales/Mat_Piso_FICCT.mat", new Color(0.76f, 0.77f, 0.78f), false, 0.45f);
         Material matPared = CargarOCrearMaterial("Assets/Materiales/Mat_Pared_FICCT.mat", new Color(0.95f, 0.95f, 0.94f), false, 0.15f);
         Material matTecho = CargarOCrearMaterial("Assets/Materiales/Mat_Techo_FICCT.mat", new Color(0.97f, 0.97f, 0.97f), false, 0.1f);
@@ -51,6 +54,8 @@ public static class ConstruirEscenarioFICCT
         Material matPasamanos = CargarOCrearMaterial("Assets/Materiales/Mat_Pasamanos.mat", new Color(0.28f, 0.18f, 0.14f), false, 0.35f);
         Material matVidrio = CargarOCrearMaterial("Assets/Materiales/Mat_Vidrio_FICCT.mat", new Color(0.72f, 0.85f, 0.92f), false, 0.8f);
         Material matMarco = CargarOCrearMaterial("Assets/Materiales/Mat_Marco.mat", new Color(0.65f, 0.68f, 0.70f), false, 0.5f);
+        Material matAscensor = CargarOCrearMaterial("Assets/Materiales/Mat_Ascensor.mat", new Color(0.58f, 0.60f, 0.63f), false, 0.75f);
+        Material matPuertaMadera = CargarOCrearMaterial("Assets/Materiales/Mat_PuertaMadera.mat", new Color(0.45f, 0.28f, 0.16f), false, 0.25f);
         Material matLed = CargarOCrearMaterial("Assets/Materiales/Mat_LuzLED.mat", Color.white, true, 0.2f);
         Material matCortinaAzul = CargarOCrearMaterial("Assets/Materiales/Mat_CortinaAzul.mat", new Color(0.10f, 0.20f, 0.42f), false, 0.1f);
         Material matMesaLab = CargarOCrearMaterial("Assets/Materiales/Mat_MesaLab.mat", new Color(0.90f, 0.91f, 0.92f), false, 0.25f);
@@ -67,10 +72,19 @@ public static class ConstruirEscenarioFICCT
         Material matDesorientada = CargarOCrearMaterial("Assets/Materiales/Mat_PersonaDesorientada.mat", new Color(0.92f, 0.78f, 0.12f));
         Material matSenal = CargarOCrearMaterial("Assets/Materiales/Mat_SenalEmergencia.mat", new Color(0.1f, 0.85f, 0.25f), true);
 
+        // Materiales URP para partículas (evita manchas rosas en URP)
+        Material matHumoParticula = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materiales/Mat_Humo.mat");
+        if (matHumoParticula == null)
+        {
+            matHumoParticula = CargarOCrearMaterialParticula("Assets/Materiales/Mat_HumoURP.mat", new Color(0.25f, 0.25f, 0.25f, 0.45f));
+        }
+        Material matEspumaParticula = CargarOCrearMaterialParticula("Assets/Materiales/Mat_EspumaURP.mat", new Color(0.95f, 0.97f, 1f, 0.85f));
+
         Shader sgSenal = AssetDatabase.LoadAssetAtPath<Shader>("Assets/Shaders/SG_SenalSalida.shadergraph");
         if (sgSenal != null && matSenal != null)
         {
             matSenal.shader = sgSenal;
+            matSenal.SetColor("_ColorEstado", new Color(0.1f, 0.85f, 0.25f, 1f));
             EditorUtility.SetDirty(matSenal);
         }
 
@@ -78,237 +92,259 @@ public static class ConstruirEscenarioFICCT
         GameObject rootNavegable = new GameObject("Superficie_NavMesh");
         rootNavegable.transform.SetParent(rootEdificio.transform);
 
-        // 1. Patio exterior de ladrillo (Oeste frente a entrada principal + Sur conectado a la galería abierta)
-        CrearCaja(rootNavegable.transform, "Patio_Oeste", new Vector3(-25f, -0.25f, -4f), new Vector3(22f, 0.5f, 34f), matPatio);
-        CrearCaja(rootNavegable.transform, "Patio_Sur", new Vector3(-1f, -0.25f, -15f), new Vector3(26f, 0.5f, 12f), matPatio);
-        CrearCaja(rootEdificio.transform, "Jardin_Norte", new Vector3(-28f, -0.02f, 9f), new Vector3(12f, 0.1f, 6f), matCesped, false);
-        CrearCaja(rootEdificio.transform, "Jardin_Sur", new Vector3(4f, -0.02f, -18f), new Vector3(10f, 0.1f, 4f), matCesped, false);
+        // 1. Patio exterior de ladrillo (Oeste frente a la rampa verde + Sur conectado a la galería abierta)
+        CrearCaja(rootNavegable.transform, "Patio_Oeste", new Vector3(-23f, -0.25f, -4f), new Vector3(22f, 0.5f, 34f), matPatio);
+        CrearCaja(rootNavegable.transform, "Patio_Sur", new Vector3(5f, -0.25f, -15f), new Vector3(36f, 0.5f, 12f), matPatio);
+        CrearCaja(rootEdificio.transform, "Jardin_Norte", new Vector3(-26f, -0.02f, 9f), new Vector3(12f, 0.1f, 6f), matCesped, false);
+        CrearCaja(rootEdificio.transform, "Jardin_Sur", new Vector3(12f, -0.02f, -18f), new Vector3(12f, 0.1f, 4f), matCesped, false);
 
         // Cercos del patio
-        CrearCaja(rootEdificio.transform, "Cerco_Oeste", new Vector3(-36f, 1.2f, -4f), new Vector3(0.4f, 2.4f, 34f), matPared);
-        CrearCaja(rootEdificio.transform, "Cerco_Norte", new Vector3(-25f, 1.2f, 13f), new Vector3(22f, 2.4f, 0.4f), matPared);
-        CrearCaja(rootEdificio.transform, "Cerco_Sur", new Vector3(-12f, 1.2f, -21f), new Vector3(48f, 2.4f, 0.4f), matPared);
-        CrearCaja(rootEdificio.transform, "Cerco_Este", new Vector3(12f, 1.2f, -15f), new Vector3(0.4f, 2.4f, 12f), matPared);
+        CrearCaja(rootEdificio.transform, "Cerco_Oeste", new Vector3(-34f, 1.2f, -4f), new Vector3(0.4f, 2.4f, 34f), matPared);
+        CrearCaja(rootEdificio.transform, "Cerco_Norte", new Vector3(-23f, 1.2f, 13f), new Vector3(22f, 2.4f, 0.4f), matPared);
+        CrearCaja(rootEdificio.transform, "Cerco_Sur", new Vector3(-5f, 1.2f, -21f), new Vector3(58f, 2.4f, 0.4f), matPared);
+        CrearCaja(rootEdificio.transform, "Cerco_Este", new Vector3(23f, 1.2f, -15f), new Vector3(0.4f, 2.4f, 12f), matPared);
 
         // Punto de Encuentro en el Patio
         GameObject puntoEncuentroGO = new GameObject("PuntoEncuentro_Patio");
-        puntoEncuentroGO.transform.position = new Vector3(-25f, 0f, 0f);
+        puntoEncuentroGO.transform.position = new Vector3(-23f, 0f, 0f);
         BoxCollider colZona = puntoEncuentroGO.AddComponent<BoxCollider>();
         colZona.isTrigger = true;
         colZona.size = new Vector3(8f, 4f, 8f);
         colZona.center = new Vector3(0f, 2f, 0f);
         puntoEncuentroGO.AddComponent<ZonaSegura>();
 
-        CrearCaja(puntoEncuentroGO.transform, "Marcador_PuntoEncuentro", new Vector3(-25f, 0.04f, 0f), new Vector3(6f, 0.08f, 6f), matSalida, false);
+        CrearCaja(puntoEncuentroGO.transform, "Marcador_PuntoEncuentro", new Vector3(-23f, 0.04f, 0f), new Vector3(6f, 0.08f, 6f), matSalida, false);
 
         // Waypoint intermedio para salida de emergencia (Sur)
         GameObject waypointSalidaEmergencia = new GameObject("Waypoint_SalidaEmergencia");
-        waypointSalidaEmergencia.transform.position = new Vector3(-2f, 0f, -13f);
+        waypointSalidaEmergencia.transform.position = new Vector3(2f, 0f, -13f);
 
         List<Light> lucesNormales = new List<Light>();
         List<Light> lucesEmergencia = new List<Light>();
         List<Transform[]> waypointsPorPiso = new List<Transform[]>();
 
-        // 2. Construir los 4 pisos de la FICCT
+        // 2. Construir los 4 pisos de la FICCT (X: -12 a +22, largo total 34m)
         for (int p = 0; p < 4; p++)
         {
             float y = p * AlturaPiso;
             GameObject pisoGO = new GameObject($"Piso_{p + 1}");
             pisoGO.transform.SetParent(rootNavegable.transform);
 
-            // Losa del cuerpo principal SIN tapar el hueco de escaleras (X: +1..+10, Z: +4.2..+11.2)
-            // Losa Sur + Pasillo completo (X: -14 a +10, Z: -9 a +4.2)
-            CrearCaja(pisoGO.transform, $"Losa_SurPasillo_P{p + 1}", new Vector3(-2f, y - 0.15f, -2.4f), new Vector3(24f, 0.3f, 13.2f), matPiso);
-            // Losa Norte-Oeste (aulas/lab Oeste, X: -14 a +1, Z: +4.2 a +9)
-            CrearCaja(pisoGO.transform, $"Losa_NorteOeste_P{p + 1}", new Vector3(-6.5f, y - 0.15f, 6.6f), new Vector3(15f, 0.3f, 4.8f), matPiso);
-            // Piso base debajo de la caja de escaleras solo en Planta Baja
+            // Losas del piso SIN tapar el hueco de la escalera (X: -3..+6, Z: +4.2..+11.2)
+            // 1) Sur + Pasillo completo (X: -12..+22, Z: -9..+4.2)
+            CrearCaja(pisoGO.transform, $"Losa_SurPasillo_P{p + 1}", new Vector3(5f, y - 0.15f, -2.4f), new Vector3(34f, 0.3f, 13.2f), matPiso);
+            // 2) Norte-Oeste (X: -12..-3, Z: +4.2..+9)
+            CrearCaja(pisoGO.transform, $"Losa_NorteOeste_P{p + 1}", new Vector3(-7.5f, y - 0.15f, 6.6f), new Vector3(9f, 0.3f, 4.8f), matPiso);
+            // 3) Norte-Este (pasillo largo de aulas / Laboratorio, X: +6..+22, Z: +4.2..+9)
+            CrearCaja(pisoGO.transform, $"Losa_NorteEste_P{p + 1}", new Vector3(14f, y - 0.15f, 6.6f), new Vector3(16f, 0.3f, 4.8f), matPiso);
+
             if (p == 0)
             {
-                CrearCaja(pisoGO.transform, "Losa_Base_Escalera", new Vector3(5.5f, y - 0.15f, 7.7f), new Vector3(9f, 0.3f, 7f), matPiso);
+                CrearCaja(pisoGO.transform, "Losa_Base_Escalera", new Vector3(1.5f, y - 0.15f, 7.7f), new Vector3(9f, 0.3f, 7f), matPiso);
             }
 
-            // Cielo raso (solo sobre las zonas que no son hueco de escalera)
-            CrearCaja(rootEdificio.transform, $"Techo_SurPasillo_P{p + 1}", new Vector3(-2f, y + AlturaPiso - 0.06f, -2.4f), new Vector3(24f, 0.12f, 13.2f), matTecho, false);
-            CrearCaja(rootEdificio.transform, $"Techo_NorteOeste_P{p + 1}", new Vector3(-6.5f, y + AlturaPiso - 0.06f, 6.6f), new Vector3(15f, 0.12f, 4.8f), matTecho, false);
+            // Cielo raso (sin tapar el hueco de escalera)
+            CrearCaja(rootEdificio.transform, $"Techo_SurPasillo_P{p + 1}", new Vector3(5f, y + AlturaPiso - 0.06f, -2.4f), new Vector3(34f, 0.12f, 13.2f), matTecho, false);
+            CrearCaja(rootEdificio.transform, $"Techo_NorteOeste_P{p + 1}", new Vector3(-7.5f, y + AlturaPiso - 0.06f, 6.6f), new Vector3(9f, 0.12f, 4.8f), matTecho, false);
+            CrearCaja(rootEdificio.transform, $"Techo_NorteEste_P{p + 1}", new Vector3(14f, y + AlturaPiso - 0.06f, 6.6f), new Vector3(16f, 0.12f, 4.8f), matTecho, false);
 
-            // Paredes exteriores Norte (hasta X = +1, donde inicia la caja de escaleras)
-            CrearCaja(pisoGO.transform, $"Pared_Norte_Oeste_P{p + 1}", new Vector3(-6.5f, y + AlturaPiso * 0.5f, ZMax), new Vector3(15f, AlturaPiso, 0.3f), matPared);
+            // Paredes exteriores Norte (a ambos lados de la caja de escaleras)
+            CrearCaja(pisoGO.transform, $"Pared_Norte_Oeste_P{p + 1}", new Vector3(-7.5f, y + AlturaPiso * 0.5f, ZMax), new Vector3(9f, AlturaPiso, 0.3f), matPared);
+            CrearCaja(pisoGO.transform, $"Pared_Norte_Este_P{p + 1}", new Vector3(14f, y + AlturaPiso * 0.5f, ZMax), new Vector3(16f, AlturaPiso, 0.3f), matPared);
 
-            // Pared Este (X = +10)
+            // Paredes COMPLETAMENTE CERRADAS de la caja de escaleras (Z = 2.0 hasta Z = 11.2 -> sin huecos!)
+            CrearCaja(pisoGO.transform, $"CajaEsc_Oeste_P{p + 1}", new Vector3(XEscMin, y + AlturaPiso * 0.5f, 6.6f), new Vector3(0.3f, AlturaPiso, 9.2f), matPared);
+            CrearCaja(pisoGO.transform, $"CajaEsc_Este_P{p + 1}", new Vector3(XEscMax, y + AlturaPiso * 0.5f, 6.6f), new Vector3(0.3f, AlturaPiso, 9.2f), matPared);
+            // Ventanal Norte de la caja de escaleras
+            CrearCaja(pisoGO.transform, $"CajaEsc_Norte_Inf_P{p + 1}", new Vector3(XEscMid, y + 0.6f, ZEscMax), new Vector3(9f, 1.2f, 0.3f), matPared);
+            CrearCaja(pisoGO.transform, $"CajaEsc_Norte_Vidrio_P{p + 1}", new Vector3(XEscMid, y + 2.35f, ZEscMax), new Vector3(8.6f, 2.3f, 0.12f), matVidrio);
+
+            // Pared Este final del edificio (X = +22)
             if (p == 0)
             {
-                // En Planta Baja: fondo del pasillo con muro/ventanilla administrativa (foto 3), Sur abierto
-                CrearCaja(pisoGO.transform, "Pared_Fondo_Pasillo_PB", new Vector3(XMax, y + AlturaPiso * 0.5f, 0.6f), new Vector3(0.3f, AlturaPiso, 5.2f), matPared);
-                CrearCaja(rootEdificio.transform, "Ventanilla_Fondo_PB", new Vector3(XMax - 0.15f, y + 1.55f, 0f), new Vector3(0.08f, 1.1f, 3.0f), matVidrio, false);
+                CrearCaja(pisoGO.transform, "Pared_Fondo_Este_PB", new Vector3(XMax, y + AlturaPiso * 0.5f, 2.5f), new Vector3(0.3f, AlturaPiso, 13f), matPared);
+                CrearCaja(rootEdificio.transform, "Ventanilla_Fondo_PB", new Vector3(XMax - 0.16f, y + 1.55f, 0f), new Vector3(0.08f, 1.1f, 3.0f), matVidrio, false);
             }
             else
             {
-                CrearCaja(pisoGO.transform, $"Pared_Este_P{p + 1}", new Vector3(XMax, y + AlturaPiso * 0.5f, -2.4f), new Vector3(0.3f, AlturaPiso, 13.2f), matPared);
+                CrearCaja(pisoGO.transform, $"Pared_Este_Sur_P{p + 1}", new Vector3(XMax, y + AlturaPiso * 0.5f, -5.5f), new Vector3(0.3f, AlturaPiso, 7f), matPared);
+                CrearCaja(pisoGO.transform, $"Pared_Este_Norte_P{p + 1}", new Vector3(XMax, y + AlturaPiso * 0.5f, 5.5f), new Vector3(0.3f, AlturaPiso, 7f), matPared);
+                CrearCaja(pisoGO.transform, $"Antepecho_Este_P{p + 1}", new Vector3(XMax, y + 0.6f, 0f), new Vector3(0.3f, 1.2f, 4f), matPared);
+                CrearCaja(pisoGO.transform, $"Ventanal_Este_P{p + 1}", new Vector3(XMax, y + 2.35f, 0f), new Vector3(0.15f, 2.3f, 4f), matVidrio);
             }
-
-            // Paredes de la caja de escaleras en U (a mano izquierda del pasillo: X: +1..+10, Z: +4.2..+11.2)
-            CrearCaja(pisoGO.transform, $"CajaEsc_Oeste_P{p + 1}", new Vector3(XEscMin, y + AlturaPiso * 0.5f, 7.7f), new Vector3(0.3f, AlturaPiso, 7.0f), matPared);
-            CrearCaja(pisoGO.transform, $"CajaEsc_Este_P{p + 1}", new Vector3(XEscMax, y + AlturaPiso * 0.5f, 7.7f), new Vector3(0.3f, AlturaPiso, 7.0f), matPared);
-            // Gran ventanal en el fondo Norte de la caja de escaleras
-            CrearCaja(pisoGO.transform, $"CajaEsc_Norte_Inf_P{p + 1}", new Vector3(5.5f, y + 0.6f, ZEscMax), new Vector3(9f, 1.2f, 0.3f), matPared);
-            CrearCaja(pisoGO.transform, $"CajaEsc_Norte_Vidrio_P{p + 1}", new Vector3(5.5f, y + 2.35f, ZEscMax), new Vector3(8.6f, 2.3f, 0.12f), matVidrio);
 
             if (p == 0)
             {
-                // PLANTA BAJA ABIERTA ESTILO FICCT (según fotos):
-                // 1) Galería derecha (Sur) abierta con columnas blancas
-                for (float xc = -13.5f; xc <= 9.5f; xc += 5.75f)
+                // PLANTA BAJA ABIERTA ESTILO FICCT
+                // Galería Sur abierta con columnas blancas
+                for (float xc = -11.5f; xc <= 21.5f; xc += 5.5f)
                 {
                     CrearCaja(pisoGO.transform, $"Columna_Sur_PB_{xc:0}", new Vector3(xc, y + AlturaPiso * 0.5f, ZMin + 0.35f), new Vector3(0.65f, AlturaPiso, 0.65f), matPared);
                 }
-                // Columnas interiores de la galería (foto 3)
-                CrearCaja(pisoGO.transform, "Columna_Int_PB_1", new Vector3(-6f, y + AlturaPiso * 0.5f, -2.5f), new Vector3(0.65f, AlturaPiso, 0.65f), matPared);
-                CrearCaja(pisoGO.transform, "Columna_Int_PB_2", new Vector3(1f, y + AlturaPiso * 0.5f, -2.5f), new Vector3(0.65f, AlturaPiso, 0.65f), matPared);
+                // Columnas interiores de la galería
+                CrearCaja(pisoGO.transform, "Columna_Int_PB_1", new Vector3(-5f, y + AlturaPiso * 0.5f, -2.5f), new Vector3(0.65f, AlturaPiso, 0.65f), matPared);
+                CrearCaja(pisoGO.transform, "Columna_Int_PB_2", new Vector3(8f, y + AlturaPiso * 0.5f, -2.5f), new Vector3(0.65f, AlturaPiso, 0.65f), matPared);
+                CrearCaja(pisoGO.transform, "Columna_Int_PB_3", new Vector3(15f, y + AlturaPiso * 0.5f, -2.5f), new Vector3(0.65f, AlturaPiso, 0.65f), matPared);
 
-                // Bloque gris de carteleras en la derecha (foto 3)
-                CrearCaja(pisoGO.transform, "Muro_Carteleras_PB", new Vector3(5.5f, y + 1.5f, -4.2f), new Vector3(2.4f, 3.0f, 0.4f), matColumnaGris);
+                // Bloque del Ascensor en Planta Baja (frente a la escalera: X = +3.7, Z = -3.2)
+                ConstruirAscensor(pisoGO.transform, rootEdificio.transform, p, y, new Vector3(3.7f, y, -3.2f), matPared, matAscensor, matMarco);
 
-                // Bancas HORIZONTALES a la derecha (orientadas a lo largo de Z, de frente a la entrada, fotos 2 y 3)
-                CrearBancaHorizontal(rootEdificio.transform, "Banca_Der_1", new Vector3(-10.5f, y, -5.5f), 3.0f, matMaderaBanca, matMarco);
-                CrearBancaHorizontal(rootEdificio.transform, "Banca_Der_2", new Vector3(-5.5f, y, -5.5f), 3.0f, matMaderaBanca, matMarco);
-                CrearBancaHorizontal(rootEdificio.transform, "Banca_Der_3", new Vector3(-0.5f, y, -5.5f), 3.0f, matMaderaBanca, matMarco);
+                // Bloque gris de carteleras
+                CrearCaja(pisoGO.transform, "Muro_Carteleras_PB", new Vector3(11.5f, y + 1.5f, -4.5f), new Vector3(2.4f, 3.0f, 0.4f), matColumnaGris);
 
-                // 2) Acceso principal Oeste: 2 columnas gris oscuro + rampa verde (foto 2)
+                // Bancas HORIZONTALES a la derecha (orientadas a lo largo de Z)
+                CrearBancaHorizontal(rootEdificio.transform, "Banca_Der_1", new Vector3(-8.5f, y, -5.5f), 3.0f, matMaderaBanca, matMarco);
+                CrearBancaHorizontal(rootEdificio.transform, "Banca_Der_2", new Vector3(-3.0f, y, -5.5f), 3.0f, matMaderaBanca, matMarco);
+                CrearBancaHorizontal(rootEdificio.transform, "Banca_Der_3", new Vector3(7.5f, y, -6.2f), 3.0f, matMaderaBanca, matMarco);
+
+                // Acceso principal Oeste: 2 columnas gris oscuro + rampa verde
                 CrearCaja(pisoGO.transform, "Columna_Gris_Norte", new Vector3(XMin, y + AlturaPiso * 0.5f, 2.3f), new Vector3(0.9f, AlturaPiso, 0.9f), matColumnaGris);
                 CrearCaja(pisoGO.transform, "Columna_Gris_Sur", new Vector3(XMin, y + AlturaPiso * 0.5f, -2.3f), new Vector3(0.9f, AlturaPiso, 0.9f), matColumnaGris);
                 CrearCaja(pisoGO.transform, "Rampa_Verde_Acceso", new Vector3(XMin - 1.3f, 0.02f, 0f), new Vector3(2.6f, 0.06f, 3.6f), matRampaVerde);
 
-                // 3) Pequeño corte abierto a mano izquierda (Norte de la columna gris Norte, foto 2) con banca horizontal
+                // Corte izquierdo abierto con banca horizontal
                 CrearCaja(pisoGO.transform, "Columna_Izq_Esq_PB", new Vector3(XMin + 0.35f, y + AlturaPiso * 0.5f, ZMax - 0.35f), new Vector3(0.65f, AlturaPiso, 0.65f), matPared);
-                // Muro retrasado ~3.2m hacia adentro formando el pequeño corte/porche izquierdo
                 CrearCaja(pisoGO.transform, "Muro_CorteIzq_PB", new Vector3(XMin + 3.2f, y + AlturaPiso * 0.5f, 5.5f), new Vector3(0.3f, AlturaPiso, 7.0f), matPared);
                 CrearBancaHorizontal(rootEdificio.transform, "Banca_Izq_Corte", new Vector3(XMin + 2.45f, y, 5.5f), 3.4f, matMaderaBanca, matMarco);
 
-                // Pared izquierda (Norte) del pasillo de Planta Baja: desde el corte (-10.8) hasta la escalera (+1.0)
-                CrearCaja(pisoGO.transform, "Pared_Pasillo_Izq_PB_A", new Vector3(-9.2f, y + AlturaPiso * 0.5f, 2f), new Vector3(3.2f, AlturaPiso, 0.25f), matPared);
-                CrearCaja(pisoGO.transform, "Pared_Pasillo_Izq_PB_B", new Vector3(-2.3f, y + AlturaPiso * 0.5f, 2f), new Vector3(6.6f, AlturaPiso, 0.25f), matPared);
-                CrearCaja(pisoGO.transform, "Dintel_Aula_PB", new Vector3(-6.6f, y + 2.95f, 2f), new Vector3(2.0f, 1.1f, 0.25f), matPared);
+                // Pared Norte del pasillo en PB (X: -8.8 a -3.0 antes de la escalera, y X: +6.0 a +22.0 después de la escalera)
+                CrearCaja(pisoGO.transform, "Pared_PB_Norte_Oeste", new Vector3(-5.9f, y + AlturaPiso * 0.5f, 2f), new Vector3(5.8f, AlturaPiso, 0.25f), matPared);
+                // Ala Este Norte en PB: bloque administrativo cerrado con puertas cerradas
+                CrearCaja(pisoGO.transform, "Pared_PB_Norte_Este", new Vector3(14f, y + AlturaPiso * 0.5f, 2f), new Vector3(16f, AlturaPiso, 0.25f), matPared);
+                CrearPuertaCerradaVisual(rootEdificio.transform, "Puerta_Admin_PB_1", new Vector3(10f, y, 1.85f), matPuertaMadera, matMarco);
+                CrearPuertaCerradaVisual(rootEdificio.transform, "Puerta_Admin_PB_2", new Vector3(16f, y, 1.85f), matPuertaMadera, matMarco);
             }
             else
             {
-                // PISOS SUPERIORES (2, 3 y 4): pasillo largo cerrado con aulas a los costados
-                CrearCaja(pisoGO.transform, $"Pared_Sur_P{p + 1}", new Vector3(-2f, y + AlturaPiso * 0.5f, ZMin), new Vector3(24f, AlturaPiso, 0.3f), matPared);
-                CrearCaja(pisoGO.transform, $"Pared_Oeste_Sur_P{p + 1}", new Vector3(XMin, y + AlturaPiso * 0.5f, -5.5f), new Vector3(0.3f, AlturaPiso, 7f), matPared);
-                CrearCaja(pisoGO.transform, $"Pared_Oeste_Norte_P{p + 1}", new Vector3(XMin, y + AlturaPiso * 0.5f, 5.5f), new Vector3(0.3f, AlturaPiso, 7f), matPared);
-                CrearCaja(pisoGO.transform, $"Antepecho_Oeste_P{p + 1}", new Vector3(XMin, y + 0.6f, 0f), new Vector3(0.3f, 1.2f, 4f), matPared);
-                CrearCaja(pisoGO.transform, $"Ventanal_Oeste_P{p + 1}", new Vector3(XMin, y + 2.35f, 0f), new Vector3(0.15f, 2.3f, 4f), matVidrio);
+                // PISOS SUPERIORES (2, 3 y 4)
+                // Paredes exteriores Oeste y Sur
+                CrearCaja(pisoGO.transform, $"Pared_Sur_P{p + 1}", new Vector3(5f, y + AlturaPiso * 0.5f, ZMin), new Vector3(34f, AlturaPiso, 0.3f), matPared);
+                CrearCaja(pisoGO.transform, $"Pared_Oeste_P{p + 1}", new Vector3(XMin, y + AlturaPiso * 0.5f, 0f), new Vector3(0.3f, AlturaPiso, 18f), matPared);
 
-                // Aulas Sur (Z: -9 a -2)
-                CrearCaja(pisoGO.transform, $"Div_Sur_P{p + 1}", new Vector3(-2f, y + AlturaPiso * 0.5f, -5.5f), new Vector3(0.25f, AlturaPiso, 7f), matPared);
-                ConstruirParedPasilloSur(pisoGO.transform, rootEdificio.transform, $"Pasillo_Sur_P{p + 1}", y, -2f, matPared, matVidrio, matMarco);
+                // --- ALA DERECHA AL SALIR DE LA ESCALERA (Oeste, X: -12 a -3): OFICINAS ADMINISTRATIVAS (cerradas) ---
+                CrearCaja(pisoGO.transform, $"Pared_Oficinas_Norte_P{p + 1}", new Vector3(-7.5f, y + AlturaPiso * 0.5f, 2f), new Vector3(9f, AlturaPiso, 0.25f), matPared);
+                CrearCaja(pisoGO.transform, $"Pared_Oficinas_Sur_P{p + 1}", new Vector3(-7.5f, y + AlturaPiso * 0.5f, -2f), new Vector3(9f, AlturaPiso, 0.25f), matPared);
+                CrearPuertaCerradaVisual(rootEdificio.transform, $"Puerta_Oficina_N_P{p + 1}", new Vector3(-7.5f, y, 1.85f), matPuertaMadera, matMarco);
+                CrearPuertaCerradaVisual(rootEdificio.transform, $"Puerta_Oficina_S_P{p + 1}", new Vector3(-7.5f, y, -1.85f), matPuertaMadera, matMarco);
+                // Ventanales de oficina al fondo Oeste
+                CrearCaja(rootEdificio.transform, $"Vidrio_Oficina_Fondo_P{p + 1}", new Vector3(XMin + 0.16f, y + 1.8f, 0f), new Vector3(0.08f, 1.8f, 3.4f), matVidrio, false);
 
-                // Aula/Lab Norte-Oeste (X: -14 a +1, Z: +2 a +9) dejando abertura libre en X: +1..+10 hacia la escalera
-                ConstruirParedPasilloNorteConEscalera(pisoGO.transform, rootEdificio.transform, $"Pasillo_Norte_P{p + 1}", y, 2f, matPared, matVidrio, matMarco);
+                // --- DE FRENTE AL SALIR DE LA ESCALERA (X: -3 a +6, Z = -2): ASCENSOR (no funciona) ---
+                CrearCaja(pisoGO.transform, $"Pared_NucleoSur_P{p + 1}", new Vector3(1.5f, y + AlturaPiso * 0.5f, -2f), new Vector3(9f, AlturaPiso, 0.25f), matPared);
+                ConstruirAscensor(pisoGO.transform, rootEdificio.transform, p, y, new Vector3(3.7f, y, -1.86f), matPared, matAscensor, matMarco);
+
+                // --- ALA IZQUIERDA AL SALIR DE LA ESCALERA (Este, X: +6 a +22): PASILLO LARGO DE AULAS + LABORATORIO ---
+                // División entre 2 aulas por lado (X = +14)
+                CrearCaja(pisoGO.transform, $"Div_Aulas_Norte_P{p + 1}", new Vector3(14f, y + AlturaPiso * 0.5f, 5.5f), new Vector3(0.25f, AlturaPiso, 7f), matPared);
+                CrearCaja(pisoGO.transform, $"Div_Aulas_Sur_P{p + 1}", new Vector3(14f, y + AlturaPiso * 0.5f, -5.5f), new Vector3(0.25f, AlturaPiso, 7f), matPared);
+
+                // Pared Norte del pasillo largo (X: +6..+22, Z = +2):
+                // En Piso 2: Laboratorio (X: +6..+14, puerta en X=+10 con PuertaCortafuego) y Aula 202 (X: +14..+22, puerta cerrada)
+                // En Pisos 3 y 4: Aula 301/401 abierta con PuertaSimple (X=+10) y Aula 302/402 cerrada (X=+18)
+                ConstruirParedAlaAulas(pisoGO.transform, rootEdificio.transform, $"Aulas_Norte_P{p + 1}", y, 2f, true, p != 1, matPared, matVidrio, matMarco, matPuertaMadera);
+
+                // Pared Sur del pasillo largo (X: +6..+22, Z = -2):
+                // Aula Sur-1 abierta con PuertaSimple (X=+10), Aula Sur-2 cerrada visualmente (X=+18)
+                ConstruirParedAlaAulas(pisoGO.transform, rootEdificio.transform, $"Aulas_Sur_P{p + 1}", y, -2f, false, true, matPared, matVidrio, matMarco, matPuertaMadera);
+
+                // Laboratorio en Piso 2 (X: +6..+14, Z: +2..+9)
+                if (p == 1)
+                {
+                    ConstruirLaboratorioFICCT(rootEdificio.transform, y, matMesaLab, matBordeAzul, matMonitor, matPizarra, matCortinaAzul);
+                }
+                else
+                {
+                    CrearCaja(rootEdificio.transform, $"Pizarra_N1_P{p + 1}", new Vector3(6.2f, y + 1.6f, 5.5f), new Vector3(0.08f, 1.2f, 3.6f), matPizarra, false);
+                }
+                CrearCaja(rootEdificio.transform, $"Pizarra_S1_P{p + 1}", new Vector3(6.2f, y + 1.6f, -5.5f), new Vector3(0.08f, 1.2f, 3.6f), matPizarra, false);
             }
 
-            // Laboratorio FICCT en Piso 2 (Norte-Oeste: X -14..+1, Z +2..+9) y pizarras en aulas
-            if (p == 1)
-            {
-                ConstruirLaboratorioFICCT(rootEdificio.transform, y, matMesaLab, matBordeAzul, matMonitor, matPizarra, matCortinaAzul);
-            }
-            else if (p > 0)
-            {
-                CrearCaja(rootEdificio.transform, $"Pizarra_NO_P{p + 1}", new Vector3(-13.8f, y + 1.6f, 5.5f), new Vector3(0.08f, 1.2f, 3.6f), matPizarra, false);
-            }
-            if (p > 0)
-            {
-                CrearCaja(rootEdificio.transform, $"Pizarra_SO_P{p + 1}", new Vector3(-13.8f, y + 1.6f, -5.5f), new Vector3(0.08f, 1.2f, 3.6f), matPizarra, false);
-                CrearCaja(rootEdificio.transform, $"Pizarra_SE_P{p + 1}", new Vector3(9.8f, y + 1.6f, -5.5f), new Vector3(0.08f, 1.2f, 3.6f), matPizarra, false);
-            }
-
-            // Escalera en U a mano izquierda (Norte) del pasillo (foto 3)
+            // Escalera en U en el núcleo Norte (X: -3..+6, Z: +4.2..+11.2)
             if (p < 3)
             {
                 ConstruirEscaleraEnUNorte(pisoGO.transform, rootEdificio.transform, p, y, matPiso, matEscalon, matPared, matPasamanos);
             }
 
             // Tubos LED en el techo del pasillo + luces normales y de emergencia
-            for (float xLed = -11f; xLed <= 8f; xLed += 6.3f)
+            for (float xLed = -9f; xLed <= 20f; xLed += 6.5f)
             {
                 CrearCaja(rootEdificio.transform, $"TuboLED_P{p + 1}_{xLed:0}", new Vector3(xLed, y + AlturaPiso - 0.14f, 0f), new Vector3(1.4f, 0.06f, 0.18f), matLed, false);
-                Light lNormal = CrearLuz($"LuzNormal_P{p + 1}_{xLed:0}", rootEdificio.transform, new Vector3(xLed, y + 3.1f, 0f), new Color(0.96f, 0.98f, 1f), 1.8f, 12f, true);
+                Light lNormal = CrearLuz($"LuzNormal_P{p + 1}_{xLed:0}", rootEdificio.transform, new Vector3(xLed, y + 3.1f, 0f), new Color(0.96f, 0.98f, 1f), 1.8f, 13f, true);
                 lucesNormales.Add(lNormal);
             }
-            Light lEsc = CrearLuz($"LuzNormal_Esc_P{p + 1}", rootEdificio.transform, new Vector3(5.5f, y + 3.1f, 7.5f), new Color(0.96f, 0.98f, 1f), 1.8f, 12f, true);
+            Light lEsc = CrearLuz($"LuzNormal_Esc_P{p + 1}", rootEdificio.transform, new Vector3(XEscMid, y + 3.1f, 7.5f), new Color(0.96f, 0.98f, 1f), 1.8f, 12f, true);
             lucesNormales.Add(lEsc);
 
-            Light lEmergOeste = CrearLuz($"LuzEmergencia_Oeste_P{p + 1}", rootEdificio.transform, new Vector3(-7f, y + 3.0f, 0f), new Color(1f, 0.12f, 0.08f), 0f, 14f, false);
-            Light lEmergEste = CrearLuz($"LuzEmergencia_Este_P{p + 1}", rootEdificio.transform, new Vector3(4f, y + 3.0f, 0f), new Color(1f, 0.12f, 0.08f), 0f, 14f, false);
-            lucesEmergencia.Add(lEmergOeste);
-            lucesEmergencia.Add(lEmergEste);
+            Light lEmerg1 = CrearLuz($"LuzEmergencia_1_P{p + 1}", rootEdificio.transform, new Vector3(-4f, y + 3.0f, 0f), new Color(1f, 0.12f, 0.08f), 0f, 15f, false);
+            Light lEmerg2 = CrearLuz($"LuzEmergencia_2_P{p + 1}", rootEdificio.transform, new Vector3(12f, y + 3.0f, 0f), new Color(1f, 0.12f, 0.08f), 0f, 15f, false);
+            lucesEmergencia.Add(lEmerg1);
+            lucesEmergencia.Add(lEmerg2);
 
-            // Waypoints de actividad previa en pasillos y aulas
+            // Waypoints de actividad previa
             Transform wpRoot = new GameObject($"Waypoints_P{p + 1}").transform;
             wpRoot.SetParent(rootEdificio.transform);
             Transform[] wps = (p == 0)
                 ? new Transform[]
                 {
-                    CrearPunto(wpRoot, "WP_PB_PasilloOeste", new Vector3(-9f, y, 0f)),
-                    CrearPunto(wpRoot, "WP_PB_PasilloCentro", new Vector3(-1f, y, 0f)),
-                    CrearPunto(wpRoot, "WP_PB_PasilloEste", new Vector3(6f, y, 0f)),
-                    CrearPunto(wpRoot, "WP_PB_Galeria1", new Vector3(-8f, y, -3.5f)),
-                    CrearPunto(wpRoot, "WP_PB_Galeria2", new Vector3(2f, y, -4.5f)),
-                    CrearPunto(wpRoot, "WP_PB_AulaNorte", new Vector3(-6.5f, y, 5.2f)),
+                    CrearPunto(wpRoot, "WP_PB_Oeste", new Vector3(-8f, y, 0f)),
+                    CrearPunto(wpRoot, "WP_PB_Centro", new Vector3(2f, y, 0f)),
+                    CrearPunto(wpRoot, "WP_PB_Este", new Vector3(14f, y, 0f)),
+                    CrearPunto(wpRoot, "WP_PB_Galeria1", new Vector3(-6f, y, -3.5f)),
+                    CrearPunto(wpRoot, "WP_PB_Galeria2", new Vector3(10f, y, -4.5f)),
                 }
                 : new Transform[]
                 {
-                    CrearPunto(wpRoot, $"WP_PasilloOeste_P{p + 1}", new Vector3(-9f, y, 0f)),
-                    CrearPunto(wpRoot, $"WP_PasilloCentro_P{p + 1}", new Vector3(-1f, y, 0f)),
-                    CrearPunto(wpRoot, $"WP_PasilloEste_P{p + 1}", new Vector3(6f, y, 0f)),
-                    CrearPunto(wpRoot, $"WP_AulaNO_P{p + 1}", new Vector3(-7f, y, 5.2f)),
-                    CrearPunto(wpRoot, $"WP_AulaSO_P{p + 1}", new Vector3(-8f, y, -5.2f)),
-                    CrearPunto(wpRoot, $"WP_AulaSE_P{p + 1}", new Vector3(4f, y, -5.2f)),
+                    CrearPunto(wpRoot, $"WP_HallEsc_P{p + 1}", new Vector3(2f, y, 0f)),
+                    CrearPunto(wpRoot, $"WP_PasilloAulas1_P{p + 1}", new Vector3(10f, y, 0f)),
+                    CrearPunto(wpRoot, $"WP_PasilloAulas2_P{p + 1}", new Vector3(18f, y, 0f)),
+                    CrearPunto(wpRoot, $"WP_AulaN1_P{p + 1}", new Vector3(10f, y, 5.2f)),
+                    CrearPunto(wpRoot, $"WP_AulaS1_P{p + 1}", new Vector3(10f, y, -5.2f)),
                 };
             waypointsPorPiso.Add(wps);
         }
 
         // Techo final de la caja de escaleras
-        CrearCaja(rootEdificio.transform, "Techo_CajaEscaleras", new Vector3(5.5f, 4 * AlturaPiso, 7.7f), new Vector3(9.4f, 0.3f, 7.4f), matPared);
+        CrearCaja(rootEdificio.transform, "Techo_CajaEscaleras", new Vector3(XEscMid, 4 * AlturaPiso, 6.6f), new Vector3(9.4f, 0.3f, 9.6f), matPared);
 
         // 3. Bake automático del NavMesh
         NavMeshSurface superficie = rootNavegable.AddComponent<NavMeshSurface>();
         superficie.collectObjects = CollectObjects.Children;
         superficie.BuildNavMesh();
 
-        // 4. Jugador (inicia entrando por el pasillo de Planta Baja mirando hacia adentro/escalera)
-        GameObject jugador = CrearJugador(new Vector3(-11.5f, 0.1f, 0f), new Vector3(0f, 90f, 0f), out ControladorPrimeraPersona ctrlJugador, out SaludJugador saludJugador, out InteractorJugador interactorJugador);
+        // 4. Jugador (inicia en el acceso principal de Planta Baja mirando hacia adentro)
+        GameObject jugador = CrearJugador(new Vector3(-10f, 0.1f, 0f), new Vector3(0f, 90f, 0f), out ControladorPrimeraPersona ctrlJugador, out SaludJugador saludJugador, out InteractorJugador interactorJugador);
         LimiteEscenario limite = jugador.AddComponent<LimiteEscenario>();
-        limite.Configurar(ctrlJugador, new Bounds(new Vector3(-8f, 6f, -3f), new Vector3(64f, 26f, 52f)));
+        limite.Configurar(ctrlJugador, new Bounds(new Vector3(-4f, 6f, -3f), new Vector3(74f, 26f, 52f)));
 
         // 5. Señales de salida con Shader Graph
-        SenalSalida senalPrincipal = CrearSenalSalida(rootEdificio.transform, "Senal_SalidaPrincipal", new Vector3(-13.75f, 2.85f, 0f), new Vector3(0f, 90f, 0f), matSenal);
-        SenalSalida senalEmergencia = CrearSenalSalida(rootEdificio.transform, "Senal_SalidaEmergencia", new Vector3(-2f, 2.85f, -8.5f), Vector3.zero, matSenal);
-        SenalSalida senalEscP2 = CrearSenalSalida(rootEdificio.transform, "Senal_Escalera_P2", new Vector3(3.5f, AlturaPiso + 2.85f, 2.1f), Vector3.zero, matSenal);
-        SenalSalida senalEscP3 = CrearSenalSalida(rootEdificio.transform, "Senal_Escalera_P3", new Vector3(3.5f, 2 * AlturaPiso + 2.85f, 2.1f), Vector3.zero, matSenal);
+        SenalSalida senalPrincipal = CrearSenalSalida(rootEdificio.transform, "Senal_SalidaPrincipal", new Vector3(-11.75f, 2.85f, 0f), new Vector3(0f, 90f, 0f), matSenal);
+        SenalSalida senalEmergencia = CrearSenalSalida(rootEdificio.transform, "Senal_SalidaEmergencia", new Vector3(2f, 2.85f, -8.5f), Vector3.zero, matSenal);
+        SenalSalida senalEscP2 = CrearSenalSalida(rootEdificio.transform, "Senal_Escalera_P2", new Vector3(1.5f, AlturaPiso + 2.85f, 2.1f), Vector3.zero, matSenal);
+        SenalSalida senalEscP3 = CrearSenalSalida(rootEdificio.transform, "Senal_Escalera_P3", new Vector3(1.5f, 2 * AlturaPiso + 2.85f, 2.1f), Vector3.zero, matSenal);
 
-        // 6. Fuego, propagación y humo
+        // 6. Fuego, propagación y humo (CON materiales URP para evitar manchas rosas!)
         GameObject prefabFuego = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Fuego.prefab");
         List<Fuego> focosIniciales = new List<Fuego>();
         List<Fuego> focosPropagacion = new List<Fuego>();
         List<ZonaHumo> zonasHumo = new List<ZonaHumo>();
 
-        focosIniciales.Add(CrearFuego(prefabFuego, rootEdificio.transform, "Fuego_Pequeno_P1", new Vector3(-4f, 0f, 0.6f), true));
-        focosIniciales.Add(CrearFuego(prefabFuego, rootEdificio.transform, "Fuego_Pequeno_Lab_P2", new Vector3(-7f, AlturaPiso, 4.2f), true));
-        focosIniciales.Add(CrearFuego(prefabFuego, rootEdificio.transform, "Fuego_Grande_Aula302", new Vector3(4f, 2 * AlturaPiso, -5f), false));
+        focosIniciales.Add(CrearFuego(prefabFuego, rootEdificio.transform, "Fuego_Pequeno_PB", new Vector3(7f, 0f, 0.5f), true));
+        focosIniciales.Add(CrearFuego(prefabFuego, rootEdificio.transform, "Fuego_Pequeno_Lab_P2", new Vector3(10f, AlturaPiso, 4.5f), true));
+        focosIniciales.Add(CrearFuego(prefabFuego, rootEdificio.transform, "Fuego_Grande_P3", new Vector3(16f, 2 * AlturaPiso, 0f), false));
 
-        focosPropagacion.Add(CrearFuego(prefabFuego, rootEdificio.transform, "Fuego_Prop_P2_Pasillo", new Vector3(-1f, AlturaPiso, 0f), true));
-        focosPropagacion.Add(CrearFuego(prefabFuego, rootEdificio.transform, "Fuego_Prop_P3_Pasillo", new Vector3(-4f, 2 * AlturaPiso, 0f), false));
-        focosPropagacion.Add(CrearFuego(prefabFuego, rootEdificio.transform, "Fuego_Prop_P4_Pasillo", new Vector3(-2f, 3 * AlturaPiso, 0f), false));
+        focosPropagacion.Add(CrearFuego(prefabFuego, rootEdificio.transform, "Fuego_Prop_P2_Pasillo", new Vector3(15f, AlturaPiso, 0f), true));
+        focosPropagacion.Add(CrearFuego(prefabFuego, rootEdificio.transform, "Fuego_Prop_P3_Pasillo", new Vector3(8f, 2 * AlturaPiso, 0f), false));
+        focosPropagacion.Add(CrearFuego(prefabFuego, rootEdificio.transform, "Fuego_Prop_P4_Pasillo", new Vector3(14f, 3 * AlturaPiso, 0f), false));
 
-        zonasHumo.Add(CrearZonaHumo(rootEdificio.transform, "ZonaHumo_Lab_P2", new Vector3(-7f, AlturaPiso + 1.2f, 4.5f), new Vector3(10f, 2.5f, 6f)));
-        zonasHumo.Add(CrearZonaHumo(rootEdificio.transform, "ZonaHumo_Pasillo_P3", new Vector3(-2f, 2 * AlturaPiso + 1.2f, 0f), new Vector3(14f, 2.5f, 3.6f)));
+        zonasHumo.Add(CrearZonaHumo(rootEdificio.transform, "ZonaHumo_Lab_P2", new Vector3(10f, AlturaPiso + 1.2f, 5.0f), new Vector3(7.5f, 2.5f, 5.5f), matHumoParticula));
+        zonasHumo.Add(CrearZonaHumo(rootEdificio.transform, "ZonaHumo_Pasillo_P3", new Vector3(12f, 2 * AlturaPiso + 1.2f, 0f), new Vector3(10f, 2.5f, 3.6f), matHumoParticula));
 
         // 7. Ruta bloqueada (Salida Principal en la rampa verde bloqueada tras 20s)
-        RutaBloqueada rutaBloqueada = CrearRutaBloqueada(rootEdificio.transform, new Vector3(-14.2f, 0f, 0f), new Vector3(1.8f, 3f, 4.0f), prefabFuego, senalPrincipal);
+        RutaBloqueada rutaBloqueada = CrearRutaBloqueada(rootEdificio.transform, new Vector3(-12.2f, 0f, 0f), new Vector3(1.8f, 3f, 4.0f), prefabFuego, senalPrincipal, matColumnaGris);
 
-        // 8. Extintores (en la pared izquierda del pasillo PB como en la foto 3, y en Piso 2)
-        CrearExtintor(rootEdificio.transform, "Extintor_P1", new Vector3(-3.0f, 0.9f, 1.65f));
-        CrearExtintor(rootEdificio.transform, "Extintor_P2", new Vector3(-3.0f, AlturaPiso + 0.9f, 1.65f));
+        // 8. Extintores con partículas URP blancas (sin manchas rosas!)
+        CrearExtintor(rootEdificio.transform, "Extintor_PB", new Vector3(-4.5f, 0.9f, 1.65f), matEspumaParticula);
+        CrearExtintor(rootEdificio.transform, "Extintor_P2", new Vector3(7.2f, AlturaPiso + 0.9f, 1.65f), matEspumaParticula);
 
         // 9. Gestores de Emergencia y Simulacro
         GameObject gestoresGO = new GameObject("Gestores_Emergencia");
@@ -330,9 +366,9 @@ public static class ConstruirEscenarioFICCT
         audioAlarma.playOnAwake = false;
         audioAlarma.volume = 0.55f;
 
-        // 10. Misiones extra: Pulsador de Alarma (Piso 1, pared izquierda junto al extintor) y Puerta Cortafuego (Piso 2)
-        CrearPulsadorAlarma(rootEdificio.transform, new Vector3(-4.2f, 1.35f, 1.82f), gestorEmergencia);
-        CrearPuertaCortafuego(rootEdificio.transform, new Vector3(-2f, AlturaPiso, 0f), propagador, new ZonaHumo[] { zonasHumo[0] });
+        // 10. Misiones extra: Pulsador de Alarma (PB) y Puerta Cortafuego (pivoteada en el marco de entrada del Laboratorio P2!)
+        CrearPulsadorAlarma(rootEdificio.transform, new Vector3(-5.8f, 1.35f, 1.82f), gestorEmergencia);
+        CrearPuertaCortafuegoEnMarco(rootEdificio.transform, new Vector3(8.9f, AlturaPiso, 2.0f), propagador, new ZonaHumo[] { zonasHumo[0] });
 
         // 11. 24 Personas normales + 3 Personas atrapadas
         GameObject prefabPersona = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Persona.prefab");
@@ -362,9 +398,9 @@ public static class ConstruirEscenarioFICCT
         }
 
         // 3 Personas atrapadas: Laboratorio (Piso 2), Aula 301 (Piso 3) y Aula 401 (Piso 4)
-        CrearPersonaAtrapada(prefabPersona, rootPersonas, "Atrapada_1_Lab_P2", new Vector3(-8f, AlturaPiso, 4.5f), puntoEncuentroGO.transform, matAtrapada);
-        CrearPersonaAtrapada(prefabPersona, rootPersonas, "Atrapada_2_Aula301_P3", new Vector3(-8f, 2 * AlturaPiso, -5.5f), puntoEncuentroGO.transform, matAtrapada);
-        CrearPersonaAtrapada(prefabPersona, rootPersonas, "Atrapada_3_Aula401_P4", new Vector3(4f, 3 * AlturaPiso, -5.5f), puntoEncuentroGO.transform, matAtrapada);
+        CrearPersonaAtrapada(prefabPersona, rootPersonas, "Atrapada_1_Lab_P2", new Vector3(10.5f, AlturaPiso, 5.5f), puntoEncuentroGO.transform, matAtrapada);
+        CrearPersonaAtrapada(prefabPersona, rootPersonas, "Atrapada_2_Aula301_P3", new Vector3(10f, 2 * AlturaPiso, 5.5f), puntoEncuentroGO.transform, matAtrapada);
+        CrearPersonaAtrapada(prefabPersona, rootPersonas, "Atrapada_3_Aula401_P4", new Vector3(10f, 3 * AlturaPiso, -5.5f), puntoEncuentroGO.transform, matAtrapada);
 
         // 12. HUD y Pantalla de Resultados
         GestorSimulacro gestorSimulacro = gestoresGO.AddComponent<GestorSimulacro>();
@@ -398,7 +434,64 @@ public static class ConstruirEscenarioFICCT
         };
 
         AssetDatabase.SaveAssets();
-        Debug.Log("¡Escenario FICCT ajustado (corte izquierdo, bancas horizontales, escaleras a la izquierda) guardado en Assets/Scenes/FICCT.unity!");
+        Debug.Log("¡Escenario FICCT pulido (sin manchas rosas, ascensor, oficinas a la derecha, aulas a la izquierda y puertas) guardado!");
+    }
+
+    static void ConstruirAscensor(Transform padreCol, Transform padreDeco, int p, float y, Vector3 posFrente, Material matPared, Material matMetal, Material matMarco)
+    {
+        // Marco exterior del ascensor + 2 hojas metálicas cerradas + panel de llamada (no funcional)
+        CrearCaja(padreDeco, $"Ascensor_Marco_P{p + 1}", posFrente + new Vector3(0f, 1.3f, 0f), new Vector3(2.2f, 2.6f, 0.14f), matMarco, false);
+        CrearCaja(padreDeco, $"Ascensor_PuertaIzq_P{p + 1}", posFrente + new Vector3(-0.46f, 1.2f, 0.04f), new Vector3(0.88f, 2.35f, 0.10f), matMetal, false);
+        CrearCaja(padreDeco, $"Ascensor_PuertaDer_P{p + 1}", posFrente + new Vector3(0.46f, 1.2f, 0.04f), new Vector3(0.88f, 2.35f, 0.10f), matMetal, false);
+        CrearCaja(padreDeco, $"Ascensor_Botonera_P{p + 1}", posFrente + new Vector3(1.28f, 1.2f, 0.05f), new Vector3(0.16f, 0.35f, 0.06f), matMarco, false);
+
+        // En Planta Baja el ascensor necesita su cubo estructural detrás porque la galería es abierta
+        if (p == 0)
+        {
+            CrearCaja(padreCol, "Cubo_Ascensor_PB", posFrente + new Vector3(0f, AlturaPiso * 0.5f, -1.2f), new Vector3(2.6f, AlturaPiso, 2.4f), matPared);
+        }
+    }
+
+    static void ConstruirParedAlaAulas(
+        Transform padreCol, Transform padreDeco, string nombre, float y, float z,
+        bool ladoNorte, bool agregarPuertaInteractuableEnPrimera,
+        Material matPared, Material matVidrio, Material matMarco, Material matPuertaMadera)
+    {
+        // Cubre X: +6 a +22 (16m):
+        // Aula 1 (X: +6..+14): puerta en X = +10 (hueco +8.9 a +11.1, ancho 2.2m)
+        // Aula 2 (X: +14..+22): pared cerrada con puerta cerrada visual en X = +18 (no hace falta abrir todas las aulas)
+        CrearCaja(padreCol, $"{nombre}_TramoA", new Vector3(7.45f, y + AlturaPiso * 0.5f, z), new Vector3(2.9f, AlturaPiso, 0.25f), matPared);
+        CrearCaja(padreCol, $"{nombre}_Dintel1", new Vector3(10f, y + 2.95f, z), new Vector3(2.2f, 1.1f, 0.25f), matPared);
+        CrearCaja(padreCol, $"{nombre}_TramoB", new Vector3(16.55f, y + AlturaPiso * 0.5f, z), new Vector3(10.9f, AlturaPiso, 0.25f), matPared);
+
+        // Puerta cerrada visual en Aula 2 (X = +18)
+        float zPuertaCerrada = ladoNorte ? z - 0.14f : z + 0.14f;
+        CrearPuertaCerradaVisual(padreDeco, $"{nombre}_PuertaCerrada2", new Vector3(18f, y, zPuertaCerrada), matPuertaMadera, matMarco);
+
+        // Puerta interactuable (abierta al inicio para que entren NPCs, con tecla E se abre/cierra) en Aula 1
+        if (agregarPuertaInteractuableEnPrimera)
+        {
+            GameObject pivote = new GameObject($"{nombre}_PuertaAula1");
+            pivote.transform.SetParent(padreDeco);
+            pivote.transform.position = new Vector3(8.9f, y, z);
+            GameObject hoja = CrearCaja(pivote.transform, "Hoja", new Vector3(8.9f + 1.05f, y + 1.2f, z), new Vector3(2.1f, 2.4f, 0.08f), matPuertaMadera);
+            hoja.transform.localPosition = new Vector3(1.05f, 1.2f, 0f);
+            PuertaSimple ps = pivote.AddComponent<PuertaSimple>();
+            ps.Configurar(pivote.transform, true);
+        }
+
+        // Ventanas altas hacia el pasillo
+        foreach (float xv in new[] { 7.4f, 13.5f, 19.5f })
+        {
+            CrearCaja(padreDeco, $"{nombre}_Ventana_{xv:0}", new Vector3(xv, y + 2.45f, z), new Vector3(2.4f, 0.72f, 0.28f), matMarco, false);
+            CrearCaja(padreDeco, $"{nombre}_Vidrio_{xv:0}", new Vector3(xv, y + 2.45f, z), new Vector3(2.2f, 0.56f, 0.30f), matVidrio, false);
+        }
+    }
+
+    static void CrearPuertaCerradaVisual(Transform padre, string nombre, Vector3 pos, Material matPuerta, Material matMarco)
+    {
+        CrearCaja(padre, $"{nombre}_Marco", pos + new Vector3(0f, 1.25f, 0f), new Vector3(1.25f, 2.5f, 0.08f), matMarco, false);
+        CrearCaja(padre, $"{nombre}_Hoja", pos + new Vector3(0f, 1.2f, 0f), new Vector3(1.1f, 2.4f, 0.11f), matPuerta, false);
     }
 
     static void CrearBancaHorizontal(Transform padre, string nombre, Vector3 pos, float largoZ, Material matMadera, Material matMetal)
@@ -406,42 +499,10 @@ public static class ConstruirEscenarioFICCT
         GameObject banca = new GameObject(nombre);
         banca.transform.SetParent(padre);
         banca.transform.position = pos;
-        // Orientada a lo largo de Z (horizontal vista desde la entrada Oeste)
         CrearCaja(banca.transform, "Asiento", pos + new Vector3(0f, 0.45f, 0f), new Vector3(0.65f, 0.08f, largoZ), matMadera);
         float offsetPata = largoZ * 0.4f;
         CrearCaja(banca.transform, "Pata_Norte", pos + new Vector3(0f, 0.22f, offsetPata), new Vector3(0.55f, 0.44f, 0.08f), matMetal, false);
         CrearCaja(banca.transform, "Pata_Sur", pos + new Vector3(0f, 0.22f, -offsetPata), new Vector3(0.55f, 0.44f, 0.08f), matMetal, false);
-    }
-
-    static void ConstruirParedPasilloSur(Transform padreCol, Transform padreDeco, string nombre, float y, float z, Material matPared, Material matVidrio, Material matMarco)
-    {
-        // Puerta 1 en X = -8 (hueco -9.1 a -6.9), Puerta 2 en X = +4 (hueco +2.9 a +5.1)
-        CrearCaja(padreCol, $"{nombre}_TramoA", new Vector3(-11.55f, y + AlturaPiso * 0.5f, z), new Vector3(4.9f, AlturaPiso, 0.25f), matPared);
-        CrearCaja(padreCol, $"{nombre}_TramoB", new Vector3(-2.0f, y + AlturaPiso * 0.5f, z), new Vector3(9.8f, AlturaPiso, 0.25f), matPared);
-        CrearCaja(padreCol, $"{nombre}_TramoC", new Vector3(7.55f, y + AlturaPiso * 0.5f, z), new Vector3(4.9f, AlturaPiso, 0.25f), matPared);
-        CrearCaja(padreCol, $"{nombre}_Dintel1", new Vector3(-8f, y + 2.95f, z), new Vector3(2.2f, 1.1f, 0.25f), matPared);
-        CrearCaja(padreCol, $"{nombre}_Dintel2", new Vector3(4f, y + 2.95f, z), new Vector3(2.2f, 1.1f, 0.25f), matPared);
-
-        foreach (float xv in new[] { -11.5f, -4.5f, 0.5f, 7.5f })
-        {
-            CrearCaja(padreDeco, $"{nombre}_Ventana_{xv:0}", new Vector3(xv, y + 2.45f, z), new Vector3(2.6f, 0.72f, 0.28f), matMarco, false);
-            CrearCaja(padreDeco, $"{nombre}_Vidrio_{xv:0}", new Vector3(xv, y + 2.45f, z), new Vector3(2.4f, 0.56f, 0.30f), matVidrio, false);
-        }
-    }
-
-    static void ConstruirParedPasilloNorteConEscalera(Transform padreCol, Transform padreDeco, string nombre, float y, float z, Material matPared, Material matVidrio, Material matMarco)
-    {
-        // Cubre X: -14 a +1 (donde está el aula/laboratorio); de +1 a +10 queda abierto hacia la caja de escaleras
-        // Puerta en X = -7 (hueco -8.1 a -5.9)
-        CrearCaja(padreCol, $"{nombre}_TramoA", new Vector3(-11.05f, y + AlturaPiso * 0.5f, z), new Vector3(5.9f, AlturaPiso, 0.25f), matPared);
-        CrearCaja(padreCol, $"{nombre}_TramoB", new Vector3(-2.45f, y + AlturaPiso * 0.5f, z), new Vector3(6.9f, AlturaPiso, 0.25f), matPared);
-        CrearCaja(padreCol, $"{nombre}_Dintel", new Vector3(-7f, y + 2.95f, z), new Vector3(2.2f, 1.1f, 0.25f), matPared);
-
-        foreach (float xv in new[] { -11f, -3f })
-        {
-            CrearCaja(padreDeco, $"{nombre}_Ventana_{xv:0}", new Vector3(xv, y + 2.45f, z), new Vector3(2.8f, 0.72f, 0.28f), matMarco, false);
-            CrearCaja(padreDeco, $"{nombre}_Vidrio_{xv:0}", new Vector3(xv, y + 2.45f, z), new Vector3(2.6f, 0.56f, 0.30f), matVidrio, false);
-        }
     }
 
     static void ConstruirEscaleraEnUNorte(Transform padreNav, Transform padreDeco, int p, float y, Material matPiso, Material matEscalon, Material matPared, Material matPasamanos)
@@ -449,17 +510,17 @@ public static class ConstruirEscenarioFICCT
         float yMedio = y + AlturaPiso * 0.5f;
         float yArriba = y + AlturaPiso;
 
-        // Descanso intermedio (Norte: X +1.1..+9.9, Z +8.7..+11.1)
-        CrearCaja(padreNav, $"Descanso_Intermedio_P{p + 1}", new Vector3(5.5f, yMedio - 0.15f, 9.9f), new Vector3(8.8f, 0.3f, 2.4f), matPiso);
+        // Descanso intermedio (Norte: X -2.9..+5.9, Z +8.7..+11.1)
+        CrearCaja(padreNav, $"Descanso_Intermedio_P{p + 1}", new Vector3(XEscMid, yMedio - 0.15f, 9.9f), new Vector3(8.8f, 0.3f, 2.4f), matPiso);
 
-        // Muro central divisor (X = +5.5, Z: +4.2..+8.7)
-        CrearCaja(padreNav, $"Muro_Central_Esc_P{p + 1}", new Vector3(5.5f, y + AlturaPiso * 0.5f, 6.45f), new Vector3(0.25f, AlturaPiso, 4.5f), matPared);
+        // Muro central divisor (X = +1.5, Z: +4.2..+8.7)
+        CrearCaja(padreNav, $"Muro_Central_Esc_P{p + 1}", new Vector3(XEscMid, y + AlturaPiso * 0.5f, 6.45f), new Vector3(0.25f, AlturaPiso, 4.5f), matPared);
 
-        // Tramo 1 (Oeste, X = +3.3, ancho 4.0): sube de Z = 4.2 (y) a Z = 8.7 (yMedio)
-        ConstruirTramoEscaleraZ(padreNav, padreDeco, $"Tramo1_P{p + 1}", new Vector3(3.3f, y, ZEscInicio), new Vector3(3.3f, yMedio, ZEscFin), 4.0f, 1.25f, matEscalon, matPasamanos);
+        // Tramo 1 (Oeste, X = -0.7, ancho 4.0): sube de Z = 4.2 (y) a Z = 8.7 (yMedio)
+        ConstruirTramoEscaleraZ(padreNav, padreDeco, $"Tramo1_P{p + 1}", new Vector3(-0.7f, y, ZEscInicio), new Vector3(-0.7f, yMedio, ZEscFin), 4.0f, -2.75f, matEscalon, matPasamanos);
 
-        // Tramo 2 (Este, X = +7.7, ancho 4.0): sube de Z = 8.7 (yMedio) de vuelta a Z = 4.2 (yArriba)
-        ConstruirTramoEscaleraZ(padreNav, padreDeco, $"Tramo2_P{p + 1}", new Vector3(7.7f, yMedio, ZEscFin), new Vector3(7.7f, yArriba, ZEscInicio), 4.0f, 9.75f, matEscalon, matPasamanos);
+        // Tramo 2 (Este, X = +3.7, ancho 4.0): sube de Z = 8.7 (yMedio) de vuelta a Z = 4.2 (yArriba)
+        ConstruirTramoEscaleraZ(padreNav, padreDeco, $"Tramo2_P{p + 1}", new Vector3(3.7f, yMedio, ZEscFin), new Vector3(3.7f, yArriba, ZEscInicio), 4.0f, 5.75f, matEscalon, matPasamanos);
     }
 
     static void ConstruirTramoEscaleraZ(Transform padreNav, Transform padreDeco, string nombre, Vector3 inicio, Vector3 fin, float ancho, float xPasamanos, Material matEscalon, Material matPasamanos)
@@ -496,24 +557,25 @@ public static class ConstruirEscenarioFICCT
 
     static void ConstruirLaboratorioFICCT(Transform padre, float y, Material matMesa, Material matBorde, Material matMonitor, Material matPizarra, Material matCortina)
     {
-        CrearCaja(padre, "Lab_Pizarra", new Vector3(-13.8f, y + 1.65f, 5.5f), new Vector3(0.08f, 1.25f, 3.6f), matPizarra, false);
-        CrearCaja(padre, "Lab_CortinaAzul", new Vector3(-6.5f, y + 1.85f, 8.8f), new Vector3(14.2f, 2.8f, 0.12f), matCortina, false);
+        // Laboratorio en Piso 2, Ala Este Norte (X: +6..+14, Z: +2..+9)
+        CrearCaja(padre, "Lab_Pizarra", new Vector3(6.2f, y + 1.65f, 5.5f), new Vector3(0.08f, 1.25f, 3.6f), matPizarra, false);
+        CrearCaja(padre, "Lab_CortinaAzul", new Vector3(10f, y + 1.85f, 8.8f), new Vector3(7.4f, 2.8f, 0.12f), matCortina, false);
 
-        float[] xsMesa = new[] { -11.0f, -6.5f, -2.0f };
-        float[] zsMesa = new[] { 3.6f, 7.2f };
+        float[] xsMesa = new[] { 8.3f, 12.0f };
+        float[] zsMesa = new[] { 3.8f, 7.2f };
 
         foreach (float xm in xsMesa)
         {
             foreach (float zm in zsMesa)
             {
-                CrearCaja(padre, $"Lab_Mesa_{xm:0}_{zm:0}", new Vector3(xm, y + 0.74f, zm), new Vector3(2.8f, 0.08f, 0.9f), matMesa);
-                CrearCaja(padre, $"Lab_Borde_{xm:0}_{zm:0}", new Vector3(xm, y + 0.70f, zm), new Vector3(2.84f, 0.05f, 0.94f), matBorde, false);
-                CrearCaja(padre, $"Lab_PataA_{xm:0}_{zm:0}", new Vector3(xm - 1.25f, y + 0.36f, zm), new Vector3(0.08f, 0.72f, 0.8f), matBorde, false);
-                CrearCaja(padre, $"Lab_PataB_{xm:0}_{zm:0}", new Vector3(xm + 1.25f, y + 0.36f, zm), new Vector3(0.08f, 0.72f, 0.8f), matBorde, false);
+                CrearCaja(padre, $"Lab_Mesa_{xm:0}_{zm:0}", new Vector3(xm, y + 0.74f, zm), new Vector3(2.4f, 0.08f, 0.9f), matMesa);
+                CrearCaja(padre, $"Lab_Borde_{xm:0}_{zm:0}", new Vector3(xm, y + 0.70f, zm), new Vector3(2.44f, 0.05f, 0.94f), matBorde, false);
+                CrearCaja(padre, $"Lab_PataA_{xm:0}_{zm:0}", new Vector3(xm - 1.05f, y + 0.36f, zm), new Vector3(0.08f, 0.72f, 0.8f), matBorde, false);
+                CrearCaja(padre, $"Lab_PataB_{xm:0}_{zm:0}", new Vector3(xm + 1.05f, y + 0.36f, zm), new Vector3(0.08f, 0.72f, 0.8f), matBorde, false);
 
                 for (int m = -1; m <= 1; m++)
                 {
-                    CrearCaja(padre, $"Lab_Monitor_{xm:0}_{zm:0}_{m}", new Vector3(xm + m * 0.85f, y + 1.02f, zm), new Vector3(0.55f, 0.38f, 0.04f), matMonitor, false);
+                    CrearCaja(padre, $"Lab_Monitor_{xm:0}_{zm:0}_{m}", new Vector3(xm + m * 0.72f, y + 1.02f, zm), new Vector3(0.50f, 0.36f, 0.04f), matMonitor, false);
                 }
             }
         }
@@ -535,6 +597,23 @@ public static class ConstruirEscenarioFICCT
             mat.EnableKeyword("_EMISSION");
             mat.SetColor("_EmissionColor", color * 1.6f);
         }
+        AssetDatabase.CreateAsset(mat, ruta);
+        return mat;
+    }
+
+    static Material CargarOCrearMaterialParticula(string ruta, Color color)
+    {
+        Material mat = AssetDatabase.LoadAssetAtPath<Material>(ruta);
+        if (mat != null) return mat;
+
+        Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+        if (shader == null) shader = Shader.Find("Universal Render Pipeline/Unlit");
+        mat = new Material(shader);
+        mat.SetColor("_BaseColor", color);
+        mat.color = color;
+        // Configurar superficie transparente
+        mat.SetFloat("_Surface", 1f);
+        mat.renderQueue = 3000;
         AssetDatabase.CreateAsset(mat, ruta);
         return mat;
     }
@@ -626,7 +705,7 @@ public static class ConstruirEscenarioFICCT
         return f;
     }
 
-    static ZonaHumo CrearZonaHumo(Transform padre, string nombre, Vector3 pos, Vector3 tamano)
+    static ZonaHumo CrearZonaHumo(Transform padre, string nombre, Vector3 pos, Vector3 tamano, Material matParticula)
     {
         GameObject go = new GameObject(nombre);
         go.transform.SetParent(padre);
@@ -637,13 +716,16 @@ public static class ConstruirEscenarioFICCT
 
         ParticleSystem ps = go.AddComponent<ParticleSystem>();
         var main = ps.main;
-        main.startColor = new Color(0.25f, 0.25f, 0.25f, 0.45f);
-        main.startSize = 2.5f;
+        main.startColor = new Color(0.28f, 0.28f, 0.28f, 0.35f);
+        main.startSize = 2.0f;
         main.startLifetime = 4f;
         main.playOnAwake = false;
         var shape = ps.shape;
         shape.shapeType = ParticleSystemShapeType.Box;
         shape.scale = tamano;
+
+        ParticleSystemRenderer psr = go.GetComponent<ParticleSystemRenderer>();
+        if (psr != null && matParticula != null) psr.sharedMaterial = matParticula;
 
         ZonaHumo zh = go.AddComponent<ZonaHumo>();
         SerializedObject so = new SerializedObject(zh);
@@ -652,7 +734,7 @@ public static class ConstruirEscenarioFICCT
         return zh;
     }
 
-    static RutaBloqueada CrearRutaBloqueada(Transform padre, Vector3 pos, Vector3 tamanoObs, GameObject prefabFuego, SenalSalida senal)
+    static RutaBloqueada CrearRutaBloqueada(Transform padre, Vector3 pos, Vector3 tamanoObs, GameObject prefabFuego, SenalSalida senal, Material matEscombros)
     {
         GameObject go = new GameObject("RutaBloqueada_SalidaPrincipal");
         go.transform.SetParent(padre);
@@ -664,7 +746,7 @@ public static class ConstruirEscenarioFICCT
         obs.carving = true;
         obs.enabled = false;
 
-        GameObject visual = CrearCaja(go.transform, "Escombros", pos + new Vector3(0f, 1f, 0f), new Vector3(1.2f, 2f, 3.6f), null);
+        GameObject visual = CrearCaja(go.transform, "Escombros", pos + new Vector3(0f, 1f, 0f), new Vector3(1.2f, 2f, 3.6f), matEscombros);
         visual.SetActive(false);
 
         Fuego fuego = CrearFuego(prefabFuego, go.transform, "Fuego_Bloqueo", pos, false);
@@ -674,7 +756,7 @@ public static class ConstruirEscenarioFICCT
         return rb;
     }
 
-    static void CrearExtintor(Transform padre, string nombre, Vector3 pos)
+    static void CrearExtintor(Transform padre, string nombre, Vector3 pos, Material matEspuma)
     {
         GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         go.name = nombre;
@@ -690,11 +772,14 @@ public static class ConstruirEscenarioFICCT
         var main = ps.main;
         main.startColor = Color.white;
         main.startSpeed = 8f;
-        main.startSize = 0.25f;
-        main.startLifetime = 0.7f;
+        main.startSize = 0.22f;
+        main.startLifetime = 0.65f;
         main.playOnAwake = false;
         var emission = ps.emission;
         emission.rateOverTime = 45f;
+
+        ParticleSystemRenderer psr = psGO.GetComponent<ParticleSystemRenderer>();
+        if (psr != null && matEspuma != null) psr.sharedMaterial = matEspuma;
 
         Extintor ext = go.AddComponent<Extintor>();
         ext.ConfigurarParticulas(ps, null);
@@ -714,21 +799,23 @@ public static class ConstruirEscenarioFICCT
         pulsador.Configurar(gestor, rend);
     }
 
-    static void CrearPuertaCortafuego(Transform padre, Vector3 pos, PropagadorIncendio prop, ZonaHumo[] humos)
+    static void CrearPuertaCortafuegoEnMarco(Transform padre, Vector3 posBisagra, PropagadorIncendio prop, ZonaHumo[] humos)
     {
-        GameObject marco = new GameObject("Puerta_Cortafuego_Mision");
-        marco.transform.SetParent(padre);
-        marco.transform.position = pos;
+        // Pivoteada en el borde izquierdo de la puerta del Laboratorio (X=8.9, Z=2.0)
+        // Abierta (90°) queda dentro del laboratorio pegada a la pared; cerrada (0°) sella el vano de 2.2m!
+        GameObject pivote = new GameObject("Puerta_Cortafuego_Mision");
+        pivote.transform.SetParent(padre);
+        pivote.transform.position = posBisagra;
 
         GameObject hoja = GameObject.CreatePrimitive(PrimitiveType.Cube);
         hoja.name = "Hoja_Puerta";
-        hoja.transform.SetParent(marco.transform);
-        hoja.transform.localPosition = new Vector3(0f, 1.3f, 0f);
-        hoja.transform.localScale = new Vector3(0.18f, 2.6f, 3.6f);
-        hoja.GetComponent<Renderer>().sharedMaterial = CargarOCrearMaterial("Assets/Materiales/Mat_PuertaCortafuego.mat", new Color(0.7f, 0.25f, 0.15f));
+        hoja.transform.SetParent(pivote.transform);
+        hoja.transform.localPosition = new Vector3(1.1f, 1.2f, 0f);
+        hoja.transform.localScale = new Vector3(2.2f, 2.4f, 0.12f);
+        hoja.GetComponent<Renderer>().sharedMaterial = CargarOCrearMaterial("Assets/Materiales/Mat_PuertaCortafuego.mat", new Color(0.75f, 0.22f, 0.14f));
 
-        PuertaCortafuego pc = marco.AddComponent<PuertaCortafuego>();
-        pc.Configurar(hoja.transform, prop, humos);
+        PuertaCortafuego pc = pivote.AddComponent<PuertaCortafuego>();
+        pc.Configurar(pivote.transform, prop, humos);
     }
 
     static SenalSalida CrearSenalSalida(Transform padre, string nombre, Vector3 pos, Vector3 rot, Material mat)
