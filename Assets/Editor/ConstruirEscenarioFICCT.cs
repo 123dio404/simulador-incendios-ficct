@@ -427,11 +427,27 @@ public static class ConstruirEscenarioFICCT
             }
         }
 
-        // Personajes especiales solicitados: Docentes (Sala Docente PB), Decano (Oficina Piso 2), Auxiliar de Lab (Lab 4to Piso)
-        PersonaEvacuando docente1 = CrearPersonaConRol(prefabPersona, rootPersonas, "Docente_1_SalaDocente", new Vector3(-6.8f, 0f, 4.5f), puntoEncuentroGO.transform, waypointsPorPiso[0], matDocente, "Docente");
-        PersonaEvacuando docente2 = CrearPersonaConRol(prefabPersona, rootPersonas, "Docente_2_SalaDocente", new Vector3(-5.6f, 0f, 4.8f), puntoEncuentroGO.transform, waypointsPorPiso[0], matDocente, "Docente");
-        PersonaEvacuando decano = CrearPersonaConRol(prefabPersona, rootPersonas, "Decano_Oficina_P2", new Vector3(-7.2f, AlturaPiso, 5.2f), puntoEncuentroGO.transform, waypointsPorPiso[1], matDecano, "Decano");
-        PersonaEvacuando auxiliarLab = CrearPersonaConRol(prefabPersona, rootPersonas, "AuxiliarLab_P4", new Vector3(14.5f, 4 * AlturaPiso, 5.5f), puntoEncuentroGO.transform, waypointsPorPiso[4], matAuxiliar, "Auxiliar de Lab");
+        // Personajes especiales solicitados: permanecen en sus respectivas oficinas/lab hasta que suene la alarma
+        Transform[] wpSalaDocente = new Transform[]
+        {
+            CrearPunto(rootPersonas, "WP_SalaDocente_1", new Vector3(-7.4f, 0f, 4.2f)),
+            CrearPunto(rootPersonas, "WP_SalaDocente_2", new Vector3(-4.8f, 0f, 4.2f))
+        };
+        Transform[] wpDecanato = new Transform[]
+        {
+            CrearPunto(rootPersonas, "WP_Decanato_1", new Vector3(-6.5f, AlturaPiso, 5.2f)),
+            CrearPunto(rootPersonas, "WP_Decanato_2", new Vector3(-9.5f, AlturaPiso, 4.5f))
+        };
+        Transform[] wpLabP4 = new Transform[]
+        {
+            CrearPunto(rootPersonas, "WP_LabP4_1", new Vector3(10.5f, 4 * AlturaPiso, 5.5f)),
+            CrearPunto(rootPersonas, "WP_LabP4_2", new Vector3(17.0f, 4 * AlturaPiso, 5.5f))
+        };
+
+        PersonaEvacuando docente1 = CrearPersonaConRol(prefabPersona, rootPersonas, "Docente_1_SalaDocente", new Vector3(-7.4f, 0f, 4.2f), puntoEncuentroGO.transform, wpSalaDocente, matDocente, "Docente");
+        PersonaEvacuando docente2 = CrearPersonaConRol(prefabPersona, rootPersonas, "Docente_2_SalaDocente", new Vector3(-4.8f, 0f, 4.2f), puntoEncuentroGO.transform, wpSalaDocente, matDocente, "Docente");
+        PersonaEvacuando decano = CrearPersonaConRol(prefabPersona, rootPersonas, "Decano_Oficina_P2", new Vector3(-6.5f, AlturaPiso, 5.2f), puntoEncuentroGO.transform, wpDecanato, matDecano, "Decano");
+        PersonaEvacuando auxiliarLab = CrearPersonaConRol(prefabPersona, rootPersonas, "AuxiliarLab_P4", new Vector3(14.5f, 4 * AlturaPiso, 5.5f), puntoEncuentroGO.transform, wpLabP4, matAuxiliar, "Auxiliar de Lab");
         personasNormales.Add(docente1);
         personasNormales.Add(docente2);
         personasNormales.Add(decano);
