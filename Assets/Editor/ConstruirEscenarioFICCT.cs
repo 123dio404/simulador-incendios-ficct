@@ -123,8 +123,8 @@ public static class ConstruirEscenarioFICCT
         List<Light> lucesEmergencia = new List<Light>();
         List<Transform[]> waypointsPorPiso = new List<Transform[]>();
 
-        // 2. Construir los 4 pisos de la FICCT (X: -12 a +22, largo total 34m)
-        for (int p = 0; p < 4; p++)
+        // 2. Construir Planta Baja + 4 pisos superiores de la FICCT (p = 0..4, X: -12 a +22)
+        for (int p = 0; p < 5; p++)
         {
             float y = p * AlturaPiso;
             GameObject pisoGO = new GameObject($"Piso_{p + 1}");
@@ -189,9 +189,6 @@ public static class ConstruirEscenarioFICCT
                 // Bloque del Ascensor en Planta Baja (frente a la escalera: X = +3.7, Z = -3.2)
                 ConstruirAscensor(pisoGO.transform, rootEdificio.transform, p, y, new Vector3(3.7f, y, -3.2f), matPared, matAscensor, matMarco);
 
-                // Bloque gris de carteleras
-                CrearCaja(pisoGO.transform, "Muro_Carteleras_PB", new Vector3(11.5f, y + 1.5f, -4.5f), new Vector3(2.4f, 3.0f, 0.4f), matColumnaGris);
-
                 // Bancas HORIZONTALES a la derecha (orientadas a lo largo de Z)
                 CrearBancaHorizontal(rootEdificio.transform, "Banca_Der_1", new Vector3(-8.5f, y, -5.5f), 3.0f, matMaderaBanca, matMarco);
                 CrearBancaHorizontal(rootEdificio.transform, "Banca_Der_2", new Vector3(-3.0f, y, -5.5f), 3.0f, matMaderaBanca, matMarco);
@@ -233,9 +230,9 @@ public static class ConstruirEscenarioFICCT
                 CrearCaja(pisoGO.transform, $"Pared_NucleoSur_P{p + 1}", new Vector3(1.5f, y + AlturaPiso * 0.5f, -2f), new Vector3(9f, AlturaPiso, 0.25f), matPared);
                 ConstruirAscensor(pisoGO.transform, rootEdificio.transform, p, y, new Vector3(3.7f, y, -1.86f), matPared, matAscensor, matMarco);
 
-                // --- ALA IZQUIERDA AL SALIR DE LA ESCALERA (Este, X: +6 a +22): PASILLO LARGO DE AULAS + LABORATORIO EN PISO 4 ---
-                // En Piso 4 (p == 3) Norte es un solo gran Laboratorio de 16m x 7m (sin muro divisor intermedio)
-                if (p != 3)
+                // --- ALA IZQUIERDA AL SALIR DE LA ESCALERA (Este, X: +6 a +22): PASILLO LARGO DE AULAS + LABORATORIO EN 4TO PISO ---
+                // En 4to Piso (p == 4) Norte es un solo gran Laboratorio de 16m x 7m (sin muro divisor intermedio)
+                if (p != 4)
                 {
                     CrearCaja(pisoGO.transform, $"Div_Aulas_Norte_P{p + 1}", new Vector3(14f, y + AlturaPiso * 0.5f, 5.5f), new Vector3(0.25f, AlturaPiso, 7f), matPared);
                 }
@@ -249,8 +246,8 @@ public static class ConstruirEscenarioFICCT
                 // Aula Sur-1 abierta con PuertaSimple (X=+10), Aula Sur-2 cerrada visualmente (X=+18)
                 ConstruirParedAlaAulas(pisoGO.transform, rootEdificio.transform, $"Aulas_Sur_P{p + 1}", y, -2f, false, true, matPared, matVidrio, matMarco, matPuertaMadera);
 
-                // Gran Laboratorio de Computación en Piso 4 (X: +6..+22, Z: +2..+9)
-                if (p == 3)
+                // Gran Laboratorio de Computación en 4to Piso (p == 4, X: +6..+22, Z: +2..+9)
+                if (p == 4)
                 {
                     ConstruirLaboratorioFICCT(rootEdificio.transform, y, matMesaLab, matBordeAzul, matMonitor, matPizarra, matCortinaAzul);
                 }
@@ -261,8 +258,8 @@ public static class ConstruirEscenarioFICCT
                 CrearCaja(rootEdificio.transform, $"Pizarra_S1_P{p + 1}", new Vector3(6.2f, y + 1.6f, -5.5f), new Vector3(0.08f, 1.2f, 3.6f), matPizarra, false);
             }
 
-            // Escalera en U en el núcleo Norte (X: -3..+6, Z: +4.2..+11.2)
-            if (p < 3)
+            // Escalera en U en el núcleo Norte (conecta PB -> P1 -> P2 -> P3 -> P4)
+            if (p < 4)
             {
                 ConstruirEscaleraEnUNorte(pisoGO.transform, rootEdificio.transform, p, y, matPiso, matEscalon, matPared, matPasamanos);
             }
@@ -305,8 +302,8 @@ public static class ConstruirEscenarioFICCT
             waypointsPorPiso.Add(wps);
         }
 
-        // Techo final de la caja de escaleras
-        CrearCaja(rootEdificio.transform, "Techo_CajaEscaleras", new Vector3(XEscMid, 4 * AlturaPiso, 6.6f), new Vector3(9.4f, 0.3f, 9.6f), matPared);
+        // Techo final de la caja de escaleras (encima del 4to piso)
+        CrearCaja(rootEdificio.transform, "Techo_CajaEscaleras", new Vector3(XEscMid, 5 * AlturaPiso, 6.6f), new Vector3(9.4f, 0.3f, 9.6f), matPared);
 
         // 3. Bake automático del NavMesh y guardado persistente como Asset (para que funcione en el ejecutable!)
         NavMeshSurface superficie = rootNavegable.AddComponent<NavMeshSurface>();
@@ -327,7 +324,7 @@ public static class ConstruirEscenarioFICCT
         // 4. Jugador (inicia en el acceso principal de Planta Baja mirando hacia adentro)
         GameObject jugador = CrearJugador(new Vector3(-10f, 0.1f, 0f), new Vector3(0f, 90f, 0f), out ControladorPrimeraPersona ctrlJugador, out SaludJugador saludJugador, out InteractorJugador interactorJugador);
         LimiteEscenario limite = jugador.AddComponent<LimiteEscenario>();
-        limite.Configurar(ctrlJugador, new Bounds(new Vector3(-4f, 6f, -3f), new Vector3(74f, 26f, 52f)));
+        limite.Configurar(ctrlJugador, new Bounds(new Vector3(-4f, 9f, -3f), new Vector3(74f, 34f, 52f)));
 
         // 5. Señales de salida con Shader Graph
         SenalSalida senalPrincipal = CrearSenalSalida(rootEdificio.transform, "Senal_SalidaPrincipal", new Vector3(-11.75f, 2.85f, 0f), new Vector3(0f, 90f, 0f), matSenal);
@@ -388,10 +385,10 @@ public static class ConstruirEscenarioFICCT
         Transform rootPersonas = new GameObject("Personas_FICCT").transform;
 
         int contador = 0;
-        for (int p = 0; p < 4; p++)
+        for (int p = 0; p < 5; p++)
         {
             Transform[] wps = waypointsPorPiso[p];
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < 5; i++)
             {
                 contador++;
                 Vector3 posSpawn = wps[i % wps.Length].position + new Vector3((i % 2 == 0 ? 0.5f : -0.5f), 0f, 0.35f);
@@ -409,10 +406,10 @@ public static class ConstruirEscenarioFICCT
             }
         }
 
-        // 3 Personas atrapadas: Laboratorio (Piso 2), Aula 301 (Piso 3) y Aula 401 (Piso 4)
-        CrearPersonaAtrapada(prefabPersona, rootPersonas, "Atrapada_1_Lab_P2", new Vector3(10.5f, AlturaPiso, 5.5f), puntoEncuentroGO.transform, matAtrapada);
-        CrearPersonaAtrapada(prefabPersona, rootPersonas, "Atrapada_2_Aula301_P3", new Vector3(10f, 2 * AlturaPiso, 5.5f), puntoEncuentroGO.transform, matAtrapada);
-        CrearPersonaAtrapada(prefabPersona, rootPersonas, "Atrapada_3_Aula401_P4", new Vector3(10f, 3 * AlturaPiso, -5.5f), puntoEncuentroGO.transform, matAtrapada);
+        // 3 Personas atrapadas: Piso 2, Piso 3 y Laboratorio del 4to Piso
+        CrearPersonaAtrapada(prefabPersona, rootPersonas, "Atrapada_1_Piso2", new Vector3(10.5f, 2 * AlturaPiso, 5.5f), puntoEncuentroGO.transform, matAtrapada);
+        CrearPersonaAtrapada(prefabPersona, rootPersonas, "Atrapada_2_Piso3", new Vector3(10f, 3 * AlturaPiso, -5.5f), puntoEncuentroGO.transform, matAtrapada);
+        CrearPersonaAtrapada(prefabPersona, rootPersonas, "Atrapada_3_Lab_Piso4", new Vector3(13.5f, 4 * AlturaPiso, 5.5f), puntoEncuentroGO.transform, matAtrapada);
 
         // 12. HUD y Pantalla de Resultados
         GestorSimulacro gestorSimulacro = gestoresGO.AddComponent<GestorSimulacro>();
