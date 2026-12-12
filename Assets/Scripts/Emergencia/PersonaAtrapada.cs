@@ -31,7 +31,7 @@ public class PersonaAtrapada : MonoBehaviour, IInteractuable
         }
         if (GestorSimulacro.Instancia != null)
         {
-            GestorSimulacro.Instancia.RegistrarPersonaSalvada();
+            GestorSimulacro.Instancia.RegistrarPersonaSalvada(nombreRol);
         }
     }
 

@@ -34,8 +34,11 @@ public class GestorSimulacro : MonoBehaviour
     int personasSalvadas;
     int personasGuiadas;
     int fuegosApagados;
+    int puntaje;
     bool misionAlarma;
-    bool misionPuerta;
+    bool salvadoDocente;
+    bool salvadoDecano;
+    bool salvadoAuxiliar;
     Coroutine corrutinaAviso;
 
     public void Configurar(
@@ -137,37 +140,43 @@ public class GestorSimulacro : MonoBehaviour
         }
     }
 
-    public void RegistrarPersonaSalvada()
+    public void RegistrarPersonaSalvada(string rol = "")
     {
         personasSalvadas++;
-        MostrarAviso($"¡Persona atrapada a salvo! ({personasSalvadas}/{totalPersonasAtrapadas})");
+        puntaje += 150;
+        if (rol.Contains("Docente")) salvadoDocente = true;
+        else if (rol.Contains("Decano")) salvadoDecano = true;
+        else if (rol.Contains("Auxiliar")) salvadoAuxiliar = true;
+
+        MostrarAviso($"¡{rol} a salvo! +150 pts ({personasSalvadas}/{totalPersonasAtrapadas})");
         ActualizarHUD();
     }
 
     public void RegistrarPersonaGuiada()
     {
         personasGuiadas++;
+        puntaje += 75;
         ActualizarHUD();
     }
 
     public void RegistrarFuegoApagado()
     {
         fuegosApagados++;
-        MostrarAviso("¡Fuego pequeño apagado!");
+        puntaje += 50;
+        MostrarAviso("¡Fuego pequeño apagado! +50 pts");
         ActualizarHUD();
     }
 
     public void CompletarMisionAlarma()
     {
+        if (!misionAlarma) puntaje += 100;
         misionAlarma = true;
-        MostrarAviso("Misión cumplida: Pulsador de alarma activado.");
+        MostrarAviso("Misión cumplida: Alarma activada (+100 pts).");
         ActualizarHUD();
     }
 
     public void CompletarMisionPuerta()
     {
-        misionPuerta = true;
-        MostrarAviso("Misión cumplida: Puerta cortafuego cerrada, humo frenado.");
         ActualizarHUD();
     }
 
@@ -199,6 +208,7 @@ public class GestorSimulacro : MonoBehaviour
         bool exito = personasSalvadas >= totalPersonasAtrapadas && misionAlarma;
         if (exito)
         {
+            puntaje += 200;
             FinalizarSimulacro(true, "¡Evacuaste la FICCT cumpliendo todas las misiones!");
         }
         else
@@ -232,10 +242,12 @@ public class GestorSimulacro : MonoBehaviour
         {
             textoDetalleResultado.text =
                 $"{motivo}\n\n" +
+                $"• Puntaje total: {puntaje} pts\n" +
                 $"• Tiempo de evacuación: {tiempoSimulacro:F1} segundos\n" +
-                $"• Personas atrapadas salvadas: {personasSalvadas} / {totalPersonasAtrapadas}\n" +
-                $"• Personas desorientadas guiadas: {personasGuiadas}\n" +
-                $"• Misión extra (Pulsador de alarma): {(misionAlarma ? "Cumplida" : "Pendiente")}\n" +
+                $"• Atrapados salvados: {personasSalvadas} / {totalPersonasAtrapadas} " +
+                $"(Docente: {(salvadoDocente ? "Sí" : "No")}, Decano: {(salvadoDecano ? "Sí" : "No")}, Auxiliar: {(salvadoAuxiliar ? "Sí" : "No")})\n" +
+                $"• Desorientados guiados: {personasGuiadas}\n" +
+                $"• Pulsador de alarma: {(misionAlarma ? "Cumplida" : "Pendiente")}\n" +
                 $"• Fuegos pequeños apagados: {fuegosApagados}\n\n" +
                 $"Presiona [R] o el botón para reiniciar.";
         }
@@ -260,12 +272,14 @@ public class GestorSimulacro : MonoBehaviour
     {
         if (textoMisiones == null) return;
         textoMisiones.text =
-            "<b>MISIONES FICCT</b>\n" +
-            $"[{(personasSalvadas >= totalPersonasAtrapadas ? "X" : " ")}] Salvar atrapados: {personasSalvadas}/{totalPersonasAtrapadas}\n" +
-            $"[{(misionAlarma ? "X" : " ")}] Activar pulsador de alarma\n" +
+            $"<b>OBJETIVOS FICCT | Puntos: {puntaje}</b>\n" +
+            $"[{(misionAlarma ? "X" : " ")}] Activar alarma [E]\n" +
+            $"[{(salvadoDocente ? "X" : " ")}] Salvar Docente (PB)\n" +
+            $"[{(salvadoDecano ? "X" : " ")}] Salvar Decano (P2)\n" +
+            $"[{(salvadoAuxiliar ? "X" : " ")}] Salvar Auxiliar Lab (P4)\n" +
             $"[{(personasGuiadas > 0 ? "X" : " ")}] Guiar desorientados ({personasGuiadas})\n" +
             $"Fuegos apagados: {fuegosApagados}\n" +
-            "<size=80%>WASD Mover | Shift Correr | Ctrl/C Agacharse | E Interactuar | Clic Extintor | P Modo Inspección</size>";
+            "<size=80%>WASD Mover | Shift Correr | Ctrl/C Agacharse | E Interactuar | Clic Extintor | P Inspección</size>";
     }
 
     public void ReiniciarEscena()
