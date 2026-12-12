@@ -306,10 +306,21 @@ public static class ConstruirEscenarioFICCT
         // Techo final de la caja de escaleras
         CrearCaja(rootEdificio.transform, "Techo_CajaEscaleras", new Vector3(XEscMid, 4 * AlturaPiso, 6.6f), new Vector3(9.4f, 0.3f, 9.6f), matPared);
 
-        // 3. Bake automático del NavMesh
+        // 3. Bake automático del NavMesh y guardado persistente como Asset (para que funcione en el ejecutable!)
         NavMeshSurface superficie = rootNavegable.AddComponent<NavMeshSurface>();
         superficie.collectObjects = CollectObjects.Children;
         superficie.BuildNavMesh();
+        if (superficie.navMeshData != null)
+        {
+            string rutaNav = "Assets/Scenes/FICCT_NavMesh.asset";
+            if (AssetDatabase.LoadAssetAtPath<NavMeshData>(rutaNav) != null)
+            {
+                AssetDatabase.DeleteAsset(rutaNav);
+            }
+            AssetDatabase.CreateAsset(superficie.navMeshData, rutaNav);
+            EditorUtility.SetDirty(superficie);
+        }
+        rootNavegable.AddComponent<VerificadorNavMesh>();
 
         // 4. Jugador (inicia en el acceso principal de Planta Baja mirando hacia adentro)
         GameObject jugador = CrearJugador(new Vector3(-10f, 0.1f, 0f), new Vector3(0f, 90f, 0f), out ControladorPrimeraPersona ctrlJugador, out SaludJugador saludJugador, out InteractorJugador interactorJugador);
@@ -477,7 +488,7 @@ public static class ConstruirEscenarioFICCT
             GameObject hoja = CrearCaja(pivote.transform, "Hoja", new Vector3(8.9f + 1.05f, y + 1.2f, z), new Vector3(2.1f, 2.4f, 0.08f), matPuertaMadera);
             hoja.transform.localPosition = new Vector3(1.05f, 1.2f, 0f);
             PuertaSimple ps = pivote.AddComponent<PuertaSimple>();
-            ps.Configurar(pivote.transform, true);
+            ps.Configurar(pivote.transform, true, ladoNorte ? -90f : 90f);
         }
 
         // Ventanas altas hacia el pasillo
@@ -527,14 +538,16 @@ public static class ConstruirEscenarioFICCT
     {
         Vector3 centro = (inicio + fin) * 0.5f;
         float largo = Vector3.Distance(inicio, fin);
+        // Losa inclinada sólida y visible debajo de los peldaños (sirve para NavMesh, colisión suave y base visual sin huecos)
         GameObject rampa = GameObject.CreatePrimitive(PrimitiveType.Cube);
         rampa.name = $"{nombre}_RampaNav";
         rampa.transform.SetParent(padreNav);
-        rampa.transform.position = centro - new Vector3(0f, 0.12f, 0f);
-        rampa.transform.LookAt(fin - new Vector3(0f, 0.12f, 0f));
-        rampa.transform.localScale = new Vector3(ancho, 0.24f, largo + 0.2f);
-        rampa.GetComponent<Renderer>().enabled = false;
+        rampa.transform.position = centro - new Vector3(0f, 0.16f, 0f);
+        rampa.transform.LookAt(fin - new Vector3(0f, 0.16f, 0f));
+        rampa.transform.localScale = new Vector3(ancho, 0.28f, largo + 0.25f);
+        rampa.GetComponent<Renderer>().sharedMaterial = matEscalon;
 
+        // 10 peldaños sólidos encima de la losa inclinada
         int peldanos = 10;
         float pasoY = (fin.y - inicio.y) / peldanos;
         float pasoZ = (fin.z - inicio.z) / peldanos;
@@ -542,7 +555,7 @@ public static class ConstruirEscenarioFICCT
         {
             float pz = inicio.z + pasoZ * (i + 0.5f);
             float py = inicio.y + pasoY * (i + 0.5f);
-            CrearCaja(padreDeco, $"{nombre}_Peldano_{i}", new Vector3(inicio.x, py - 0.04f, pz), new Vector3(ancho, pasoY + 0.08f, Mathf.Abs(pasoZ) + 0.04f), matEscalon, false);
+            CrearCaja(padreDeco, $"{nombre}_Peldano_{i}", new Vector3(inicio.x, py - 0.06f, pz), new Vector3(ancho, pasoY + 0.14f, Mathf.Abs(pasoZ) + 0.06f), matEscalon, false);
         }
 
         GameObject pasamanos = GameObject.CreatePrimitive(PrimitiveType.Cube);

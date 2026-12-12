@@ -8,10 +8,11 @@ public class PuertaSimple : MonoBehaviour, IInteractuable
     [SerializeField] Vector3 rotacionAbierta = new Vector3(0f, 90f, 0f);
     [SerializeField] bool abierta;
 
-    public void Configurar(Transform pivote, bool iniciarAbierta = false)
+    public void Configurar(Transform pivote, bool iniciarAbierta = false, float anguloAbierta = 90f)
     {
         bisagra = pivote;
         abierta = iniciarAbierta;
+        rotacionAbierta = new Vector3(0f, anguloAbierta, 0f);
         if (bisagra != null)
         {
             bisagra.localEulerAngles = abierta ? rotacionAbierta : rotacionCerrada;
