@@ -46,8 +46,6 @@ public static class ConstruirEscenarioFICCT
             sol.intensity = 1.0f;
             sol.shadows = LightShadows.Hard;
         }
-        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.55f, 0.56f, 0.58f);
 
         // Materiales URP
         Material matPiso = CargarOCrearMaterial("Assets/Materiales/Mat_Piso_FICCT.mat", new Color(0.76f, 0.77f, 0.78f), false, 0.45f);
