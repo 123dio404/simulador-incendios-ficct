@@ -13,7 +13,7 @@ public class Fuego : MonoBehaviour
     [Header("Propiedades del fuego")]
     [SerializeField] bool esPequeno = true;
     [SerializeField] float saludFuego = 100f;
-    [SerializeField] float escalaMaxima = 1.8f;
+    [SerializeField] float escalaMaxima = 1.35f;
 
     [Header("Luz")]
     [SerializeField] float intensidadLuz = 3f;

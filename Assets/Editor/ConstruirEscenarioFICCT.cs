@@ -361,7 +361,7 @@ public static class ConstruirEscenarioFICCT
 
         focosIniciales.Add(CrearFuego(prefabFuego, rootEdificio.transform, "Fuego_Pequeno_PB", new Vector3(7f, 0f, 0.5f), true));
         focosIniciales.Add(CrearFuego(prefabFuego, rootEdificio.transform, "Fuego_Pequeno_Lab_P2", new Vector3(10f, AlturaPiso, 4.5f), true));
-        focosIniciales.Add(CrearFuego(prefabFuego, rootEdificio.transform, "Fuego_Grande_P3", new Vector3(16f, 2 * AlturaPiso, 0f), false));
+        focosIniciales.Add(CrearFuego(prefabFuego, rootEdificio.transform, "Fuego_Grande_P3", new Vector3(16f, 2 * AlturaPiso, -4.5f), false));
 
         focosPropagacion.Add(CrearFuego(prefabFuego, rootEdificio.transform, "Fuego_Prop_P2_Pasillo", new Vector3(15f, AlturaPiso, 0f), true));
         focosPropagacion.Add(CrearFuego(prefabFuego, rootEdificio.transform, "Fuego_Prop_P3_Pasillo", new Vector3(8f, 2 * AlturaPiso, 0f), false));
