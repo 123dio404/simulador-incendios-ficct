@@ -239,9 +239,8 @@ public static class ConstruirEscenarioFICCT
                 CrearCaja(pisoGO.transform, $"Div_Aulas_Sur_P{p + 1}", new Vector3(14f, y + AlturaPiso * 0.5f, -5.5f), new Vector3(0.25f, AlturaPiso, 7f), matPared);
 
                 // Pared Norte del pasillo largo (X: +6..+22, Z = +2):
-                // En Piso 2: Laboratorio (X: +6..+14, puerta en X=+10 con PuertaCortafuego) y Aula 202 (X: +14..+22, puerta cerrada)
-                // En Pisos 3 y 4: Aula 301/401 abierta con PuertaSimple (X=+10) y Aula 302/402 cerrada (X=+18)
-                ConstruirParedAlaAulas(pisoGO.transform, rootEdificio.transform, $"Aulas_Norte_P{p + 1}", y, 2f, true, p != 1, matPared, matVidrio, matMarco, matPuertaMadera);
+                // Aula/Lab 1 abierta con PuertaSimple (X=+10) y Aula 2 cerrada (X=+18)
+                ConstruirParedAlaAulas(pisoGO.transform, rootEdificio.transform, $"Aulas_Norte_P{p + 1}", y, 2f, true, true, matPared, matVidrio, matMarco, matPuertaMadera);
 
                 // Pared Sur del pasillo largo (X: +6..+22, Z = -2):
                 // Aula Sur-1 abierta con PuertaSimple (X=+10), Aula Sur-2 cerrada visualmente (X=+18)
@@ -377,9 +376,8 @@ public static class ConstruirEscenarioFICCT
         audioAlarma.playOnAwake = false;
         audioAlarma.volume = 0.55f;
 
-        // 10. Misiones extra: Pulsador de Alarma (PB) y Puerta Cortafuego (pivoteada en el marco de entrada del Laboratorio P2!)
+        // 10. Misión extra: Pulsador de Alarma (PB, pared izquierda junto al extintor)
         CrearPulsadorAlarma(rootEdificio.transform, new Vector3(-5.8f, 1.35f, 1.82f), gestorEmergencia);
-        CrearPuertaCortafuegoEnMarco(rootEdificio.transform, new Vector3(8.9f, AlturaPiso, 2.0f), propagador, new ZonaHumo[] { zonasHumo[0] });
 
         // 11. 24 Personas normales + 3 Personas atrapadas
         GameObject prefabPersona = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Persona.prefab");

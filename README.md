@@ -22,9 +22,8 @@ Proyecto de Segundo Parcial para **Programación Gráfica (UAGRM)** basado en el
 
 1. **Evacuar al punto de encuentro (Patio):** llegar a la zona segura exterior antes de ser vencido por el fuego o el humo.
 2. **Salvar personas atrapadas (3):** encontrar a las 3 personas heridas/atrapadas (en Laboratorio Piso 2, Aula Piso 3 y Aula Piso 4), interactuar con `E` y guiarlas hasta el patio.
-3. **Misiones extra:**
+3. **Misión extra:**
    - **Activar pulsador de alarma** (`E`) en el pasillo de Planta Baja.
-   - **Cerrar puerta cortafuego** (`E`) en el Piso 2 para frenar la propagación del humo.
    - **Guiar personas desorientadas** (`E`) que se quedan quietas al sonar la alarma.
 
 ---
@@ -42,7 +41,7 @@ Proyecto de Segundo Parcial para **Programación Gráfica (UAGRM)** basado en el
 ### 3. Misiones extra y pantalla de resultados
 - **Salvar personas atrapadas (tecla `E` y seguimiento al jugador):** `Assets/Scripts/Emergencia/PersonaAtrapada.cs`.
 - **Activar pulsador de alarma:** `Assets/Scripts/Emergencia/PulsadorAlarma.cs`.
-- **Cerrar puerta cortafuego para frenar el humo:** `Assets/Scripts/Emergencia/PuertaCortafuego.cs`.
+- **Puertas de aulas interactuables:** `Assets/Scripts/Emergencia/PuertaSimple.cs`.
 - **Interacción con tecla `E`:** `Assets/Scripts/Interaccion/IInteractuable.cs` y `Assets/Scripts/Interaccion/InteractorJugador.cs`.
 - **Pantalla de resultados (tiempo, salvados, misiones, éxito/fracaso, reiniciar) y punto de encuentro:** `Assets/Scripts/Emergencia/GestorSimulacro.cs` y `Assets/Scripts/Emergencia/ZonaSegura.cs`.
 

@@ -180,7 +180,7 @@ public class GestorSimulacro : MonoBehaviour
             return;
         }
 
-        bool exito = personasSalvadas >= totalPersonasAtrapadas && (misionAlarma || misionPuerta);
+        bool exito = personasSalvadas >= totalPersonasAtrapadas && misionAlarma;
         string motivo = exito
             ? "¡Evacuaste la FICCT cumpliendo las misiones!"
             : $"Llegaste al patio, pero faltaron objetivos (Salvados: {personasSalvadas}/{totalPersonasAtrapadas}).";
@@ -211,15 +211,12 @@ public class GestorSimulacro : MonoBehaviour
 
         if (textoDetalleResultado != null)
         {
-            int misionesExtra = (misionAlarma ? 1 : 0) + (misionPuerta ? 1 : 0);
             textoDetalleResultado.text =
                 $"{motivo}\n\n" +
                 $"• Tiempo de evacuación: {tiempoSimulacro:F1} segundos\n" +
                 $"• Personas atrapadas salvadas: {personasSalvadas} / {totalPersonasAtrapadas}\n" +
                 $"• Personas desorientadas guiadas: {personasGuiadas}\n" +
-                $"• Misiones extra cumplidas: {misionesExtra} / 2\n" +
-                $"   - Pulsador de alarma: {(misionAlarma ? "Sí" : "No")}\n" +
-                $"   - Puerta cortafuego: {(misionPuerta ? "Sí" : "No")}\n" +
+                $"• Misión extra (Pulsador de alarma): {(misionAlarma ? "Cumplida" : "Pendiente")}\n" +
                 $"• Fuegos pequeños apagados: {fuegosApagados}\n\n" +
                 $"Presiona [R] o el botón para reiniciar.";
         }
@@ -247,7 +244,6 @@ public class GestorSimulacro : MonoBehaviour
             "<b>MISIONES FICCT</b>\n" +
             $"[{(personasSalvadas >= totalPersonasAtrapadas ? "X" : " ")}] Salvar atrapados: {personasSalvadas}/{totalPersonasAtrapadas}\n" +
             $"[{(misionAlarma ? "X" : " ")}] Activar pulsador de alarma\n" +
-            $"[{(misionPuerta ? "X" : " ")}] Cerrar puerta cortafuego\n" +
             $"[{(personasGuiadas > 0 ? "X" : " ")}] Guiar desorientados ({personasGuiadas})\n" +
             $"Fuegos apagados: {fuegosApagados}\n" +
             "<size=80%>WASD Mover | Shift Correr | Ctrl/C Agacharse | E Interactuar | Clic Extintor | P Modo Inspección</size>";
