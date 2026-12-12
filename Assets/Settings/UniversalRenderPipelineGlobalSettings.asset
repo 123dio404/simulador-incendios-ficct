@@ -81,7 +81,29 @@ MonoBehaviour:
       - rid: 8504307080413839371
       - rid: 8504307080413839372
     m_RuntimeSettings:
-      m_List: []
+      m_List:
+      - rid: 6852985685364965378
+      - rid: 6852985685364965380
+      - rid: 6852985685364965381
+      - rid: 6852985685364965384
+      - rid: 6852985685364965392
+      - rid: 6852985685364965394
+      - rid: 8712630790384254976
+      - rid: 1173571603566428168
+      - rid: 1173571603566428169
+      - rid: 1173571603566428170
+      - rid: 1173571603566428171
+      - rid: 1173571603566428172
+      - rid: 1173571603566428174
+      - rid: 1173571603566428176
+      - rid: 8504307080413839361
+      - rid: 8504307080413839362
+      - rid: 8504307080413839364
+      - rid: 8504307080413839366
+      - rid: 8504307080413839367
+      - rid: 8504307080413839369
+      - rid: 8504307080413839371
+      - rid: 8504307080413839372
   m_AssetVersion: 14
   m_ObsoleteDefaultVolumeProfile: {fileID: 0}
   m_RenderingLayerNames:
@@ -463,7 +485,9 @@ MonoBehaviour:
       type: {class: Shadow2DGeometrySettings, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_Version: 0
-        m_Generators: []
+        m_Generators:
+        - rid: 8504307098627866624
+        - rid: 8504307098627866625
         m_GeometryVersion: 0
     - rid: 8504307080413839362
       type: {class: URPLightFalloffSettings, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.Runtime}
@@ -547,6 +571,12 @@ MonoBehaviour:
       type: {class: AlphaUpscaler/RuntimeResources, ns: UnityEngine.Rendering, asm: Unity.RenderPipelines.Core.Runtime}
       data:
         m_AlphaUpscaleCS: {fileID: 7200000, guid: f10c23179af641eea368ee165b2e97cf, type: 3}
+    - rid: 8504307098627866624
+      type: {class: LegacyShadowGeometryGenerator, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data: 
+    - rid: 8504307098627866625
+      type: {class: SoftShadowGeometryGenerator, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data: 
     - rid: 8712630790384254976
       type: {class: RenderGraphUtilsResources, ns: UnityEngine.Rendering.RenderGraphModule.Util, asm: Unity.RenderPipelines.Core.Runtime}
       data:
