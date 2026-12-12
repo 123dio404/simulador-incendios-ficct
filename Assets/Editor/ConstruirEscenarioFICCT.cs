@@ -55,7 +55,10 @@ public static class ConstruirEscenarioFICCT
         Material matBordeAzul = CargarOCrearMaterial("Assets/Materiales/Mat_BordeAzul.mat", new Color(0.15f, 0.35f, 0.72f), false, 0.3f);
         Material matMonitor = CargarOCrearMaterial("Assets/Materiales/Mat_Monitor.mat", new Color(0.94f, 0.95f, 0.96f), false, 0.6f);
         Material matPizarra = CargarOCrearMaterial("Assets/Materiales/Mat_Pizarra.mat", new Color(0.96f, 0.97f, 0.98f), false, 0.7f);
-        Material matPatio = CargarOCrearMaterial("Assets/Materiales/Mat_Patio.mat", new Color(0.45f, 0.47f, 0.46f), false, 0.15f);
+        Material matPatio = CargarOCrearMaterial("Assets/Materiales/Mat_Patio_Ladrillo.mat", new Color(0.64f, 0.34f, 0.24f), false, 0.15f);
+        Material matColumnaGris = CargarOCrearMaterial("Assets/Materiales/Mat_ColumnaGris.mat", new Color(0.32f, 0.34f, 0.36f), false, 0.2f);
+        Material matMaderaBanca = CargarOCrearMaterial("Assets/Materiales/Mat_MaderaBanca.mat", new Color(0.38f, 0.22f, 0.12f), false, 0.3f);
+        Material matRampaVerde = CargarOCrearMaterial("Assets/Materiales/Mat_RampaVerde.mat", new Color(0.18f, 0.45f, 0.26f), false, 0.2f);
         Material matCesped = CargarOCrearMaterial("Assets/Materiales/Mat_Cesped.mat", new Color(0.24f, 0.46f, 0.24f), false, 0.1f);
         Material matSalida = CargarOCrearMaterial("Assets/Materiales/Mat_Salida.mat", new Color(0.12f, 0.82f, 0.30f), true, 0.2f);
         Material matAtrapada = CargarOCrearMaterial("Assets/Materiales/Mat_PersonaAtrapada.mat", new Color(0.95f, 0.42f, 0.1f));
@@ -130,30 +133,38 @@ public static class ConstruirEscenarioFICCT
             // Paredes exteriores del cuerpo principal
             // Norte (Z = +9)
             CrearCaja(pisoGO.transform, $"Pared_Norte_P{p + 1}", new Vector3(-2f, y + AlturaPiso * 0.5f, ZMax), new Vector3(24f, AlturaPiso, 0.3f), matPared);
-            // Sur (Z = -9): en Piso 1 tiene Salida de Emergencia en X: -3.5 a -0.5 (hueco de 3m)
-            if (p == 0)
-            {
-                CrearCaja(pisoGO.transform, "Pared_Sur_Oeste_P1", new Vector3(-8.75f, y + AlturaPiso * 0.5f, ZMin), new Vector3(10.5f, AlturaPiso, 0.3f), matPared);
-                CrearCaja(pisoGO.transform, "Pared_Sur_Este_P1", new Vector3(4.75f, y + AlturaPiso * 0.5f, ZMin), new Vector3(10.5f, AlturaPiso, 0.3f), matPared);
-                // Dintel sobre salida de emergencia
-                CrearCaja(pisoGO.transform, "Dintel_Emergencia", new Vector3(-2f, y + 3.05f, ZMin), new Vector3(3f, 0.9f, 0.3f), matPared);
-            }
-            else
-            {
-                CrearCaja(pisoGO.transform, $"Pared_Sur_P{p + 1}", new Vector3(-2f, y + AlturaPiso * 0.5f, ZMin), new Vector3(24f, AlturaPiso, 0.3f), matPared);
-            }
 
-            // Oeste (X = -14): en Piso 1 tiene las Puertas de Vidrio de Salida Principal al fondo del pasillo (Z: -2 a +2)
             if (p == 0)
             {
-                CrearCaja(pisoGO.transform, "Pared_Oeste_Sur_P1", new Vector3(XMin, y + AlturaPiso * 0.5f, -5.5f), new Vector3(0.3f, AlturaPiso, 7f), matPared);
-                CrearCaja(pisoGO.transform, "Pared_Oeste_Norte_P1", new Vector3(XMin, y + AlturaPiso * 0.5f, 5.5f), new Vector3(0.3f, AlturaPiso, 7f), matPared);
-                // Marco superior y paneles laterales de vidrio estilo FICCT (foto 1)
-                CrearCaja(pisoGO.transform, "Dintel_SalidaPrincipal", new Vector3(XMin, y + 3.0f, 0f), new Vector3(0.3f, 1.0f, 4f), matMarco);
-                CrearCaja(rootEdificio.transform, "Vidrio_SalidaPrincipal_Sup", new Vector3(XMin, y + 2.85f, 0f), new Vector3(0.08f, 0.7f, 3.6f), matVidrio, false);
+                // PLANTA BAJA ABIERTA ESTILO FICCT (fotos de referencia):
+                // Galería abierta al Sur con fila de columnas blancas hacia el patio de ladrillo
+                for (float xc = -13.5f; xc <= 9.5f; xc += 5.75f)
+                {
+                    CrearCaja(pisoGO.transform, $"Columna_Sur_PB_{xc:0}", new Vector3(xc, y + AlturaPiso * 0.5f, ZMin + 0.35f), new Vector3(0.65f, AlturaPiso, 0.65f), matPared);
+                }
+                // Columnas interiores de la galería (como en foto 3)
+                CrearCaja(pisoGO.transform, "Columna_Int_PB_1", new Vector3(-6f, y + AlturaPiso * 0.5f, -3.5f), new Vector3(0.65f, AlturaPiso, 0.65f), matPared);
+                CrearCaja(pisoGO.transform, "Columna_Int_PB_2", new Vector3(2f, y + AlturaPiso * 0.5f, -3.5f), new Vector3(0.65f, AlturaPiso, 0.65f), matPared);
+
+                // Bloque gris de carteleras en el hall abierto (foto 3)
+                CrearCaja(pisoGO.transform, "Muro_Carteleras_PB", new Vector3(6.5f, y + 1.5f, -4.5f), new Vector3(2.4f, 3.0f, 0.4f), matColumnaGris);
+
+                // Bancas largas de madera en la planta baja abierta (fotos 2, 3 y 5)
+                CrearBancaMadera(rootEdificio.transform, "Banca_PB_1", new Vector3(-9.5f, y, -5.8f), matMaderaBanca, matMarco);
+                CrearBancaMadera(rootEdificio.transform, "Banca_PB_2", new Vector3(-2.5f, y, -5.8f), matMaderaBanca, matMarco);
+                CrearBancaMadera(rootEdificio.transform, "Banca_PB_3", new Vector3(3.0f, y, -6.5f), matMaderaBanca, matMarco);
+
+                // Acceso principal Oeste (foto 5): 2 columnas gris oscuro + rampa verde hacia el patio de ladrillo
+                CrearCaja(pisoGO.transform, "Columna_Gris_Norte", new Vector3(XMin, y + AlturaPiso * 0.5f, 2.3f), new Vector3(0.9f, AlturaPiso, 0.9f), matColumnaGris);
+                CrearCaja(pisoGO.transform, "Columna_Gris_Sur", new Vector3(XMin, y + AlturaPiso * 0.5f, -2.3f), new Vector3(0.9f, AlturaPiso, 0.9f), matColumnaGris);
+                CrearCaja(pisoGO.transform, "Pared_Oeste_Norte_P1", new Vector3(XMin, y + AlturaPiso * 0.5f, 5.8f), new Vector3(0.3f, AlturaPiso, 6.2f), matPared);
+                // Rampa verde de acceso entre las columnas gris oscuro (foto 5)
+                CrearCaja(pisoGO.transform, "Rampa_Verde_Acceso", new Vector3(XMin - 1.3f, 0.02f, 0f), new Vector3(2.6f, 0.06f, 3.6f), matRampaVerde);
             }
             else
             {
+                // PISOS SUPERIORES (2, 3 y 4): cerrados con pasillo largo y aulas a ambos costados
+                CrearCaja(pisoGO.transform, $"Pared_Sur_P{p + 1}", new Vector3(-2f, y + AlturaPiso * 0.5f, ZMin), new Vector3(24f, AlturaPiso, 0.3f), matPared);
                 CrearCaja(pisoGO.transform, $"Pared_Oeste_Sur_P{p + 1}", new Vector3(XMin, y + AlturaPiso * 0.5f, -5.5f), new Vector3(0.3f, AlturaPiso, 7f), matPared);
                 CrearCaja(pisoGO.transform, $"Pared_Oeste_Norte_P{p + 1}", new Vector3(XMin, y + AlturaPiso * 0.5f, 5.5f), new Vector3(0.3f, AlturaPiso, 7f), matPared);
                 // Ventanal luminoso al final del pasillo en pisos superiores
@@ -163,7 +174,10 @@ public static class ConstruirEscenarioFICCT
 
             // Pared Este del cuerpo principal (X = +10): deja abertura central de 4.4m hacia el Hall de Escaleras (Z: -2.2 a +2.2)
             CrearCaja(pisoGO.transform, $"Pared_Este_Norte_P{p + 1}", new Vector3(XHallEsc, y + AlturaPiso * 0.5f, 5.6f), new Vector3(0.3f, AlturaPiso, 6.8f), matPared);
-            CrearCaja(pisoGO.transform, $"Pared_Este_Sur_P{p + 1}", new Vector3(XHallEsc, y + AlturaPiso * 0.5f, -5.6f), new Vector3(0.3f, AlturaPiso, 6.8f), matPared);
+            if (p > 0)
+            {
+                CrearCaja(pisoGO.transform, $"Pared_Este_Sur_P{p + 1}", new Vector3(XHallEsc, y + AlturaPiso * 0.5f, -5.6f), new Vector3(0.3f, AlturaPiso, 6.8f), matPared);
+            }
 
             // Paredes de la caja de escaleras (X: +10 a +20, Z: -4.5 a +4.5)
             CrearCaja(pisoGO.transform, $"CajaEsc_Norte_P{p + 1}", new Vector3(15f, y + AlturaPiso * 0.5f, 4.5f), new Vector3(10f, AlturaPiso, 0.3f), matPared);
@@ -172,14 +186,17 @@ public static class ConstruirEscenarioFICCT
             CrearCaja(pisoGO.transform, $"CajaEsc_Este_Inf_P{p + 1}", new Vector3(XMaxEsc, y + 0.6f, 0f), new Vector3(0.3f, 1.2f, 9f), matPared);
             CrearCaja(pisoGO.transform, $"CajaEsc_Este_Vidrio_P{p + 1}", new Vector3(XMaxEsc, y + 2.35f, 0f), new Vector3(0.12f, 2.3f, 8.6f), matVidrio);
 
-            // Divisiones internas de aulas: pasillo central largo (Z: -2 a +2, X: -14 a +10)
-            // División entre aulas Oeste (-14..-2) y aulas Este (-2..+10)
+            // Divisiones internas de aulas:
+            // Norte (Z: +2 a +9) tiene aulas en los 4 pisos
             CrearCaja(pisoGO.transform, $"Div_Norte_P{p + 1}", new Vector3(-2f, y + AlturaPiso * 0.5f, 5.5f), new Vector3(0.25f, AlturaPiso, 7f), matPared);
-            CrearCaja(pisoGO.transform, $"Div_Sur_P{p + 1}", new Vector3(-2f, y + AlturaPiso * 0.5f, -5.5f), new Vector3(0.25f, AlturaPiso, 7f), matPared);
-
-            // Paredes del pasillo (Z = +2 y Z = -2) con puertas de 2.2m y ventanas altas estilo FICCT (foto 1)
             ConstruirParedPasilloConVentanas(pisoGO.transform, rootEdificio.transform, $"Pasillo_Norte_P{p + 1}", y, 2f, matPared, matVidrio, matMarco);
-            ConstruirParedPasilloConVentanas(pisoGO.transform, rootEdificio.transform, $"Pasillo_Sur_P{p + 1}", y, -2f, matPared, matVidrio, matMarco);
+
+            // Sur (Z: -9 a -2) tiene aulas solo en los pisos superiores (en Planta Baja es galería abierta)
+            if (p > 0)
+            {
+                CrearCaja(pisoGO.transform, $"Div_Sur_P{p + 1}", new Vector3(-2f, y + AlturaPiso * 0.5f, -5.5f), new Vector3(0.25f, AlturaPiso, 7f), matPared);
+                ConstruirParedPasilloConVentanas(pisoGO.transform, rootEdificio.transform, $"Pasillo_Sur_P{p + 1}", y, -2f, matPared, matVidrio, matMarco);
+            }
 
             // Amoblamiento sencillo de aulas y Laboratorio FICCT (Piso 2, Noroeste: X -14..-2, Z +2..+9)
             if (p == 1)
@@ -192,7 +209,10 @@ public static class ConstruirEscenarioFICCT
                 CrearCaja(rootEdificio.transform, $"Pizarra_NO_P{p + 1}", new Vector3(-13.8f, y + 1.6f, 5.5f), new Vector3(0.08f, 1.2f, 3.6f), matPizarra, false);
             }
             CrearCaja(rootEdificio.transform, $"Pizarra_NE_P{p + 1}", new Vector3(9.8f, y + 1.6f, 5.5f), new Vector3(0.08f, 1.2f, 3.6f), matPizarra, false);
-            CrearCaja(rootEdificio.transform, $"Pizarra_SO_P{p + 1}", new Vector3(-13.8f, y + 1.6f, -5.5f), new Vector3(0.08f, 1.2f, 3.6f), matPizarra, false);
+            if (p > 0)
+            {
+                CrearCaja(rootEdificio.transform, $"Pizarra_SO_P{p + 1}", new Vector3(-13.8f, y + 1.6f, -5.5f), new Vector3(0.08f, 1.2f, 3.6f), matPizarra, false);
+            }
 
             // Escalera en U entre piso p y piso p+1 (fotos 2, 3 y 4)
             if (p < 3)
@@ -298,8 +318,8 @@ public static class ConstruirEscenarioFICCT
         audioAlarma.playOnAwake = false;
         audioAlarma.volume = 0.55f;
 
-        // 10. Misiones extra: Pulsador de Alarma (Piso 1) y Puerta Cortafuego (Piso 2)
-        CrearPulsadorAlarma(rootEdificio.transform, new Vector3(0.5f, 1.35f, -1.8f), gestorEmergencia);
+        // 10. Misiones extra: Pulsador de Alarma (Piso 1, pared Norte del hall abierto) y Puerta Cortafuego (Piso 2)
+        CrearPulsadorAlarma(rootEdificio.transform, new Vector3(0.5f, 1.35f, 1.8f), gestorEmergencia);
         CrearPuertaCortafuego(rootEdificio.transform, new Vector3(-2f, AlturaPiso, 0f), propagador, new ZonaHumo[] { zonasHumo[0] });
 
         // 11. 24 Personas normales + 3 Personas atrapadas
@@ -367,6 +387,18 @@ public static class ConstruirEscenarioFICCT
 
         AssetDatabase.SaveAssets();
         Debug.Log("¡Escenario FICCT rediseñado construido en Assets/Scenes/FICCT.unity!");
+    }
+
+    static void CrearBancaMadera(Transform padre, string nombre, Vector3 pos, Material matMadera, Material matMetal)
+    {
+        GameObject banca = new GameObject(nombre);
+        banca.transform.SetParent(padre);
+        banca.transform.position = pos;
+        // Asiento de madera (2.6m x 0.65m)
+        CrearCaja(banca.transform, "Asiento", pos + new Vector3(0f, 0.45f, 0f), new Vector3(2.6f, 0.08f, 0.65f), matMadera);
+        // Patas metálicas
+        CrearCaja(banca.transform, "Pata_Izq", pos + new Vector3(-1.05f, 0.22f, 0f), new Vector3(0.08f, 0.44f, 0.55f), matMetal, false);
+        CrearCaja(banca.transform, "Pata_Der", pos + new Vector3(1.05f, 0.22f, 0f), new Vector3(0.08f, 0.44f, 0.55f), matMetal, false);
     }
 
     static void ConstruirParedPasilloConVentanas(Transform padreCol, Transform padreDeco, string nombre, float y, float z, Material matPared, Material matVidrio, Material matMarco)
