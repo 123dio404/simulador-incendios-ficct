@@ -71,6 +71,9 @@ public static class ConstruirEscenarioFICCT
         Material matSalida = CargarOCrearMaterial("Assets/Materiales/Mat_Salida.mat", new Color(0.12f, 0.82f, 0.30f), true, 0.2f);
         Material matAtrapada = CargarOCrearMaterial("Assets/Materiales/Mat_PersonaAtrapada.mat", new Color(0.95f, 0.42f, 0.1f));
         Material matDesorientada = CargarOCrearMaterial("Assets/Materiales/Mat_PersonaDesorientada.mat", new Color(0.92f, 0.78f, 0.12f));
+        Material matDecano = CargarOCrearMaterial("Assets/Materiales/Mat_Decano.mat", new Color(0.42f, 0.12f, 0.58f));
+        Material matDocente = CargarOCrearMaterial("Assets/Materiales/Mat_Docente.mat", new Color(0.12f, 0.25f, 0.65f));
+        Material matAuxiliar = CargarOCrearMaterial("Assets/Materiales/Mat_Auxiliar.mat", new Color(0.10f, 0.58f, 0.52f));
         Material matSenal = CargarOCrearMaterial("Assets/Materiales/Mat_SenalEmergencia.mat", new Color(0.1f, 0.85f, 0.25f), true);
 
         // Materiales URP para partículas (evita manchas rosas en URP)
@@ -205,8 +208,15 @@ public static class ConstruirEscenarioFICCT
                 CrearCaja(pisoGO.transform, "Muro_CorteIzq_PB", new Vector3(XMin + 3.2f, y + AlturaPiso * 0.5f, 5.5f), new Vector3(0.3f, AlturaPiso, 7.0f), matPared);
                 CrearBancaHorizontal(rootEdificio.transform, "Banca_Izq_Corte", new Vector3(XMin + 2.45f, y, 5.5f), 3.4f, matMaderaBanca, matMarco);
 
-                // Pared Norte del pasillo en PB (X: -8.8 a -3.0 antes de la escalera, y X: +6.0 a +22.0 después de la escalera)
-                CrearCaja(pisoGO.transform, "Pared_PB_Norte_Oeste", new Vector3(-5.9f, y + AlturaPiso * 0.5f, 2f), new Vector3(5.8f, AlturaPiso, 0.25f), matPared);
+                // Pared Norte del pasillo en PB: puerta a la derecha (X=-4.4) hacia la SALA DOCENTE
+                CrearCaja(pisoGO.transform, "Pared_PB_Norte_Oeste_Izq", new Vector3(-7.15f, y + AlturaPiso * 0.5f, 2f), new Vector3(3.3f, AlturaPiso, 0.25f), matPared);
+                CrearCaja(pisoGO.transform, "Pared_PB_Norte_Oeste_Dintel", new Vector3(-4.4f, y + 2.95f, 2f), new Vector3(2.2f, 1.1f, 0.25f), matPared);
+                CrearCaja(pisoGO.transform, "Pared_PB_Norte_Oeste_Der", new Vector3(-3.15f, y + AlturaPiso * 0.5f, 2f), new Vector3(0.3f, AlturaPiso, 0.25f), matPared);
+                CrearPuertaInteractuable(rootEdificio.transform, "Puerta_SalaDocente_PB", new Vector3(-5.5f, y, 2f), matPuertaMadera, true, -90f);
+                CrearLetrero3D(rootEdificio.transform, "Letrero_SalaDocente", new Vector3(-4.4f, y + 2.75f, 1.82f), Vector3.zero, "SALA DOCENTE");
+                // Mesa de Sala Docente adentro (X=-6.2, Z=6.2)
+                CrearCaja(rootEdificio.transform, "Mesa_SalaDocente", new Vector3(-6.2f, y + 0.4f, 6.2f), new Vector3(2.6f, 0.8f, 1.1f), matMesaLab);
+
                 // Ala Este Norte en PB: bloque administrativo cerrado con puertas cerradas
                 CrearCaja(pisoGO.transform, "Pared_PB_Norte_Este", new Vector3(14f, y + AlturaPiso * 0.5f, 2f), new Vector3(16f, AlturaPiso, 0.25f), matPared);
                 CrearPuertaCerradaVisual(rootEdificio.transform, "Puerta_Admin_PB_1", new Vector3(10f, y, 1.85f), matPuertaMadera, matMarco);
@@ -219,10 +229,24 @@ public static class ConstruirEscenarioFICCT
                 CrearCaja(pisoGO.transform, $"Pared_Sur_P{p + 1}", new Vector3(5f, y + AlturaPiso * 0.5f, ZMin), new Vector3(34f, AlturaPiso, 0.3f), matPared);
                 CrearCaja(pisoGO.transform, $"Pared_Oeste_P{p + 1}", new Vector3(XMin, y + AlturaPiso * 0.5f, 0f), new Vector3(0.3f, AlturaPiso, 18f), matPared);
 
-                // --- ALA DERECHA AL SALIR DE LA ESCALERA (Oeste, X: -12 a -3): OFICINAS ADMINISTRATIVAS (cerradas) ---
-                CrearCaja(pisoGO.transform, $"Pared_Oficinas_Norte_P{p + 1}", new Vector3(-7.5f, y + AlturaPiso * 0.5f, 2f), new Vector3(9f, AlturaPiso, 0.25f), matPared);
+                // --- ALA DERECHA AL SALIR DE LA ESCALERA (Oeste, X: -12 a -3): OFICINAS DE AUTORIDADES (Decano en Piso 2) ---
+                if (p == 1)
+                {
+                    // Puerta abierta/interactuable hacia la Oficina del Decano (X = -5.5, Z = 2.0)
+                    CrearCaja(pisoGO.transform, "Pared_Decano_Izq", new Vector3(-9.3f, y + AlturaPiso * 0.5f, 2f), new Vector3(5.4f, AlturaPiso, 0.25f), matPared);
+                    CrearCaja(pisoGO.transform, "Pared_Decano_Dintel", new Vector3(-5.5f, y + 2.95f, 2f), new Vector3(2.2f, 1.1f, 0.25f), matPared);
+                    CrearCaja(pisoGO.transform, "Pared_Decano_Der", new Vector3(-3.7f, y + AlturaPiso * 0.5f, 2f), new Vector3(1.4f, AlturaPiso, 0.25f), matPared);
+                    CrearPuertaInteractuable(rootEdificio.transform, "Puerta_Decano_P2", new Vector3(-6.6f, y, 2f), matPuertaMadera, true, -90f);
+                    CrearLetrero3D(rootEdificio.transform, "Letrero_Decano", new Vector3(-5.5f, y + 2.75f, 1.82f), Vector3.zero, "DECANATO");
+                    // Escritorio del Decano adentro
+                    CrearCaja(rootEdificio.transform, "Escritorio_Decano", new Vector3(-8.5f, y + 0.4f, 6.5f), new Vector3(2.2f, 0.8f, 1.0f), matMaderaBanca);
+                }
+                else
+                {
+                    CrearCaja(pisoGO.transform, $"Pared_Oficinas_Norte_P{p + 1}", new Vector3(-7.5f, y + AlturaPiso * 0.5f, 2f), new Vector3(9f, AlturaPiso, 0.25f), matPared);
+                    CrearPuertaCerradaVisual(rootEdificio.transform, $"Puerta_Oficina_N_P{p + 1}", new Vector3(-7.5f, y, 1.85f), matPuertaMadera, matMarco);
+                }
                 CrearCaja(pisoGO.transform, $"Pared_Oficinas_Sur_P{p + 1}", new Vector3(-7.5f, y + AlturaPiso * 0.5f, -2f), new Vector3(9f, AlturaPiso, 0.25f), matPared);
-                CrearPuertaCerradaVisual(rootEdificio.transform, $"Puerta_Oficina_N_P{p + 1}", new Vector3(-7.5f, y, 1.85f), matPuertaMadera, matMarco);
                 CrearPuertaCerradaVisual(rootEdificio.transform, $"Puerta_Oficina_S_P{p + 1}", new Vector3(-7.5f, y, -1.85f), matPuertaMadera, matMarco);
                 // Ventanales de oficina al fondo Oeste
                 CrearCaja(rootEdificio.transform, $"Vidrio_Oficina_Fondo_P{p + 1}", new Vector3(XMin + 0.16f, y + 1.8f, 0f), new Vector3(0.08f, 1.8f, 3.4f), matVidrio, false);
@@ -350,7 +374,7 @@ public static class ConstruirEscenarioFICCT
         RutaBloqueada rutaBloqueada = CrearRutaBloqueada(rootEdificio.transform, new Vector3(-12.2f, 0f, 0f), new Vector3(1.8f, 3f, 4.0f), prefabFuego, senalPrincipal, matColumnaGris);
 
         // 8. Extintores con partículas URP blancas (sin manchas rosas!)
-        CrearExtintor(rootEdificio.transform, "Extintor_PB", new Vector3(-4.5f, 0.9f, 1.65f), matEspumaParticula);
+        CrearExtintor(rootEdificio.transform, "Extintor_PB", new Vector3(-6.4f, 0.9f, 1.65f), matEspumaParticula);
         CrearExtintor(rootEdificio.transform, "Extintor_P2", new Vector3(7.2f, AlturaPiso + 0.9f, 1.65f), matEspumaParticula);
 
         // 9. Gestores de Emergencia y Simulacro
@@ -374,7 +398,7 @@ public static class ConstruirEscenarioFICCT
         audioAlarma.volume = 0.55f;
 
         // 10. Misión extra: Pulsador de Alarma (PB, pared izquierda junto al extintor)
-        CrearPulsadorAlarma(rootEdificio.transform, new Vector3(-5.8f, 1.35f, 1.82f), gestorEmergencia);
+        CrearPulsadorAlarma(rootEdificio.transform, new Vector3(-7.6f, 1.35f, 1.82f), gestorEmergencia);
 
         // 11. 24 Personas normales + 3 Personas atrapadas
         GameObject prefabPersona = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Persona.prefab");
@@ -402,6 +426,16 @@ public static class ConstruirEscenarioFICCT
                 personasNormales.Add(pe);
             }
         }
+
+        // Personajes especiales solicitados: Docentes (Sala Docente PB), Decano (Oficina Piso 2), Auxiliar de Lab (Lab 4to Piso)
+        PersonaEvacuando docente1 = CrearPersonaConRol(prefabPersona, rootPersonas, "Docente_1_SalaDocente", new Vector3(-6.8f, 0f, 4.5f), puntoEncuentroGO.transform, waypointsPorPiso[0], matDocente, "Docente");
+        PersonaEvacuando docente2 = CrearPersonaConRol(prefabPersona, rootPersonas, "Docente_2_SalaDocente", new Vector3(-5.6f, 0f, 4.8f), puntoEncuentroGO.transform, waypointsPorPiso[0], matDocente, "Docente");
+        PersonaEvacuando decano = CrearPersonaConRol(prefabPersona, rootPersonas, "Decano_Oficina_P2", new Vector3(-7.2f, AlturaPiso, 5.2f), puntoEncuentroGO.transform, waypointsPorPiso[1], matDecano, "Decano");
+        PersonaEvacuando auxiliarLab = CrearPersonaConRol(prefabPersona, rootPersonas, "AuxiliarLab_P4", new Vector3(14.5f, 4 * AlturaPiso, 5.5f), puntoEncuentroGO.transform, waypointsPorPiso[4], matAuxiliar, "Auxiliar de Lab");
+        personasNormales.Add(docente1);
+        personasNormales.Add(docente2);
+        personasNormales.Add(decano);
+        personasNormales.Add(auxiliarLab);
 
         // 3 Personas atrapadas: Piso 2, Piso 3 y Laboratorio del 4to Piso
         CrearPersonaAtrapada(prefabPersona, rootPersonas, "Atrapada_1_Piso2", new Vector3(10.5f, 2 * AlturaPiso, 5.5f), puntoEncuentroGO.transform, matAtrapada);
@@ -477,13 +511,7 @@ public static class ConstruirEscenarioFICCT
         // Puerta interactuable (abierta al inicio para que entren NPCs, con tecla E se abre/cierra) en Aula 1
         if (agregarPuertaInteractuableEnPrimera)
         {
-            GameObject pivote = new GameObject($"{nombre}_PuertaAula1");
-            pivote.transform.SetParent(padreDeco);
-            pivote.transform.position = new Vector3(8.9f, y, z);
-            GameObject hoja = CrearCaja(pivote.transform, "Hoja", new Vector3(8.9f + 1.05f, y + 1.2f, z), new Vector3(2.1f, 2.4f, 0.08f), matPuertaMadera);
-            hoja.transform.localPosition = new Vector3(1.05f, 1.2f, 0f);
-            PuertaSimple ps = pivote.AddComponent<PuertaSimple>();
-            ps.Configurar(pivote.transform, true, ladoNorte ? -90f : 90f);
+            CrearPuertaInteractuable(padreDeco, $"{nombre}_PuertaAula1", new Vector3(8.9f, y, z), matPuertaMadera, true, ladoNorte ? -90f : 90f);
         }
 
         // Ventanas altas hacia el pasillo
@@ -498,6 +526,50 @@ public static class ConstruirEscenarioFICCT
     {
         CrearCaja(padre, $"{nombre}_Marco", pos + new Vector3(0f, 1.25f, 0f), new Vector3(1.25f, 2.5f, 0.08f), matMarco, false);
         CrearCaja(padre, $"{nombre}_Hoja", pos + new Vector3(0f, 1.2f, 0f), new Vector3(1.1f, 2.4f, 0.11f), matPuerta, false);
+    }
+
+    static void CrearPuertaInteractuable(Transform padre, string nombre, Vector3 posBisagra, Material matPuerta, bool iniciarAbierta, float anguloAbierta)
+    {
+        GameObject pivote = new GameObject(nombre);
+        pivote.transform.SetParent(padre);
+        pivote.transform.position = posBisagra;
+        GameObject hoja = CrearCaja(pivote.transform, "Hoja", posBisagra + new Vector3(1.05f, 1.2f, 0f), new Vector3(2.1f, 2.4f, 0.08f), matPuerta);
+        hoja.transform.localPosition = new Vector3(1.05f, 1.2f, 0f);
+        PuertaSimple ps = pivote.AddComponent<PuertaSimple>();
+        ps.Configurar(pivote.transform, iniciarAbierta, anguloAbierta);
+    }
+
+    static void CrearLetrero3D(Transform padre, string nombre, Vector3 pos, Vector3 rot, string texto)
+    {
+        GameObject go = new GameObject(nombre);
+        go.transform.SetParent(padre);
+        go.transform.position = pos;
+        go.transform.eulerAngles = rot;
+        TextMeshPro tmp = go.AddComponent<TextMeshPro>();
+        tmp.text = texto;
+        tmp.fontSize = 3.2f;
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.color = new Color(0.12f, 0.16f, 0.25f);
+        RectTransform rt = go.GetComponent<RectTransform>();
+        if (rt != null) rt.sizeDelta = new Vector2(4f, 0.8f);
+    }
+
+    static PersonaEvacuando CrearPersonaConRol(
+        GameObject prefab, Transform padre, string nombre, Vector3 pos,
+        Transform encuentro, Transform[] wps, Material matRol, string etiqueta)
+    {
+        PersonaEvacuando pe = CrearPersonaNormal(prefab, padre, nombre, pos, encuentro, null, wps, false, 1.2f, 3.6f, matRol);
+        GameObject lbl = new GameObject("Etiqueta_" + etiqueta);
+        lbl.transform.SetParent(pe.transform);
+        lbl.transform.localPosition = new Vector3(0f, 2.25f, 0f);
+        TextMeshPro tmp = lbl.AddComponent<TextMeshPro>();
+        tmp.text = etiqueta;
+        tmp.fontSize = 2.8f;
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.color = Color.white;
+        RectTransform rt = lbl.GetComponent<RectTransform>();
+        if (rt != null) rt.sizeDelta = new Vector2(3.5f, 0.6f);
+        return pe;
     }
 
     static void CrearBancaHorizontal(Transform padre, string nombre, Vector3 pos, float largoZ, Material matMadera, Material matMetal)
