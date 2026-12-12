@@ -427,36 +427,23 @@ public static class ConstruirEscenarioFICCT
             }
         }
 
-        // Personajes especiales solicitados: permanecen en sus respectivas oficinas/lab hasta que suene la alarma
+        // Personajes especiales solicitados:
+        // - Docente 1 (Sala Docente PB): evacúa solo al sonar la alarma
+        // - Docente 2 (Sala Docente PB): atrapado para rescatar (E)
+        // - Decano (Oficina Decanato Piso 2): atrapado para rescatar (E)
+        // - Auxiliar de Lab (Laboratorio Piso 4): atrapado para rescatar (E)
         Transform[] wpSalaDocente = new Transform[]
         {
             CrearPunto(rootPersonas, "WP_SalaDocente_1", new Vector3(-7.4f, 0f, 4.2f)),
             CrearPunto(rootPersonas, "WP_SalaDocente_2", new Vector3(-4.8f, 0f, 4.2f))
         };
-        Transform[] wpDecanato = new Transform[]
-        {
-            CrearPunto(rootPersonas, "WP_Decanato_1", new Vector3(-6.5f, AlturaPiso, 5.2f)),
-            CrearPunto(rootPersonas, "WP_Decanato_2", new Vector3(-9.5f, AlturaPiso, 4.5f))
-        };
-        Transform[] wpLabP4 = new Transform[]
-        {
-            CrearPunto(rootPersonas, "WP_LabP4_1", new Vector3(10.5f, 4 * AlturaPiso, 5.5f)),
-            CrearPunto(rootPersonas, "WP_LabP4_2", new Vector3(17.0f, 4 * AlturaPiso, 5.5f))
-        };
 
         PersonaEvacuando docente1 = CrearPersonaConRol(prefabPersona, rootPersonas, "Docente_1_SalaDocente", new Vector3(-7.4f, 0f, 4.2f), puntoEncuentroGO.transform, wpSalaDocente, matDocente, "Docente");
-        PersonaEvacuando docente2 = CrearPersonaConRol(prefabPersona, rootPersonas, "Docente_2_SalaDocente", new Vector3(-4.8f, 0f, 4.2f), puntoEncuentroGO.transform, wpSalaDocente, matDocente, "Docente");
-        PersonaEvacuando decano = CrearPersonaConRol(prefabPersona, rootPersonas, "Decano_Oficina_P2", new Vector3(-6.5f, AlturaPiso, 5.2f), puntoEncuentroGO.transform, wpDecanato, matDecano, "Decano");
-        PersonaEvacuando auxiliarLab = CrearPersonaConRol(prefabPersona, rootPersonas, "AuxiliarLab_P4", new Vector3(14.5f, 4 * AlturaPiso, 5.5f), puntoEncuentroGO.transform, wpLabP4, matAuxiliar, "Auxiliar de Lab");
         personasNormales.Add(docente1);
-        personasNormales.Add(docente2);
-        personasNormales.Add(decano);
-        personasNormales.Add(auxiliarLab);
 
-        // 3 Personas atrapadas: Piso 2, Piso 3 y Laboratorio del 4to Piso
-        CrearPersonaAtrapada(prefabPersona, rootPersonas, "Atrapada_1_Piso2", new Vector3(10.5f, 2 * AlturaPiso, 5.5f), puntoEncuentroGO.transform, matAtrapada);
-        CrearPersonaAtrapada(prefabPersona, rootPersonas, "Atrapada_2_Piso3", new Vector3(10f, 3 * AlturaPiso, -5.5f), puntoEncuentroGO.transform, matAtrapada);
-        CrearPersonaAtrapada(prefabPersona, rootPersonas, "Atrapada_3_Lab_Piso4", new Vector3(13.5f, 4 * AlturaPiso, 5.5f), puntoEncuentroGO.transform, matAtrapada);
+        CrearAtrapadaConRol(prefabPersona, rootPersonas, "Docente_2_Atrapado_SalaDocente", new Vector3(-4.8f, 0f, 4.5f), puntoEncuentroGO.transform, matDocente, "Docente");
+        CrearAtrapadaConRol(prefabPersona, rootPersonas, "Decano_Atrapado_P2", new Vector3(-6.8f, AlturaPiso, 5.2f), puntoEncuentroGO.transform, matDecano, "Decano");
+        CrearAtrapadaConRol(prefabPersona, rootPersonas, "AuxiliarLab_Atrapado_P4", new Vector3(14.5f, 4 * AlturaPiso, 5.5f), puntoEncuentroGO.transform, matAuxiliar, "Auxiliar de Lab");
 
         // 12. HUD y Pantalla de Resultados
         GestorSimulacro gestorSimulacro = gestoresGO.AddComponent<GestorSimulacro>();
@@ -961,7 +948,9 @@ public static class ConstruirEscenarioFICCT
         return pe;
     }
 
-    static void CrearPersonaAtrapada(GameObject prefab, Transform padre, string nombre, Vector3 pos, Transform encuentro, Material mat)
+    static void CrearAtrapadaConRol(
+        GameObject prefab, Transform padre, string nombre, Vector3 pos,
+        Transform encuentro, Material matRol, string etiqueta)
     {
         GameObject go = prefab != null ? (GameObject)PrefabUtility.InstantiatePrefab(prefab, padre) : GameObject.CreatePrimitive(PrimitiveType.Capsule);
         go.name = nombre;
@@ -970,11 +959,22 @@ public static class ConstruirEscenarioFICCT
         PersonaEvacuando antiguo = go.GetComponent<PersonaEvacuando>();
         if (antiguo != null) Object.DestroyImmediate(antiguo);
 
-        foreach (Renderer r in go.GetComponentsInChildren<Renderer>()) r.sharedMaterial = mat;
+        foreach (Renderer r in go.GetComponentsInChildren<Renderer>()) r.sharedMaterial = matRol;
 
         PersonaAtrapada pa = go.AddComponent<PersonaAtrapada>();
         Transform cuerpo = go.transform.childCount > 0 ? go.transform.GetChild(0) : go.transform;
-        pa.Configurar(encuentro, cuerpo);
+        pa.Configurar(encuentro, cuerpo, etiqueta);
+
+        GameObject lbl = new GameObject("Etiqueta_" + etiqueta);
+        lbl.transform.SetParent(pa.transform);
+        lbl.transform.localPosition = new Vector3(0f, 2.25f, 0f);
+        TextMeshPro tmp = lbl.AddComponent<TextMeshPro>();
+        tmp.text = $"{etiqueta}\n[Rescatar E]";
+        tmp.fontSize = 2.6f;
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.color = new Color(1f, 0.85f, 0.25f);
+        RectTransform rt = lbl.GetComponent<RectTransform>();
+        if (rt != null) rt.sizeDelta = new Vector2(4.0f, 0.9f);
     }
 
     static void CrearHUDyResultados(

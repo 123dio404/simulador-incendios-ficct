@@ -10,6 +10,7 @@ public class PersonaAtrapada : MonoBehaviour, IInteractuable
     [SerializeField] Transform cuerpo;
     [SerializeField] float velocidadSeguimiento = 5.8f;
     [SerializeField] float distanciaSeguridad = 9.0f;
+    [SerializeField] string nombreRol = "persona atrapada";
 
     NavMeshAgent agente;
     Transform jugador;
@@ -34,10 +35,11 @@ public class PersonaAtrapada : MonoBehaviour, IInteractuable
         }
     }
 
-    public void Configurar(Transform encuentro, Transform cuerpoTransform)
+    public void Configurar(Transform encuentro, Transform cuerpoTransform, string rol = "persona atrapada")
     {
         puntoEncuentro = encuentro;
         cuerpo = cuerpoTransform;
+        nombreRol = rol;
     }
 
     void Awake()
@@ -55,7 +57,7 @@ public class PersonaAtrapada : MonoBehaviour, IInteractuable
 
     public string ObtenerTextoPrompt()
     {
-        return rescatada ? string.Empty : "Ayudar y rescatar persona atrapada";
+        return rescatada ? string.Empty : $"Ayudar y rescatar a {nombreRol}";
     }
 
     public void Interactuar(InteractorJugador interactor)
