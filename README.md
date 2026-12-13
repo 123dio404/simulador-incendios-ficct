@@ -28,6 +28,11 @@ Proyecto de Segundo Parcial para **Programación Gráfica (UAGRM)** basado en el
 
 ---
 
+## Video de respaldo
+- `Demo_Simulacro_FICCT.webm`: grabación de partida completa del simulacro.
+
+---
+
 ## Dónde está implementado cada requerimiento
 
 ### 1. Ambiente de la FICCT
